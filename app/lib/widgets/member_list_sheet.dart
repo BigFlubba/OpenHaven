@@ -47,7 +47,7 @@ class MemberListSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        // Quiet Ice / Night paper. Lime stays on actions, not this sheet.
+        // Quiet Ice / Night paper. Peach stays on actions, not this sheet.
         color: BrandTheme.of(context).sheet,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: const [

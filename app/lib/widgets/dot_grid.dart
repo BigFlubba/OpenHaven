@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Subwiz-style 6px dot field. Paper stays undyed; lime stays on actions.
+/// Subwiz-style 6px dot field. Paper stays undyed; peach stays on actions.
 class DotGridBackground extends StatelessWidget {
   const DotGridBackground({super.key, required this.child});
 

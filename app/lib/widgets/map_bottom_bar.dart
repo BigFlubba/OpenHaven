@@ -162,7 +162,7 @@ class _SosButton extends StatelessWidget {
 }
 
 /// A small circular icon button floating over the map (Places, Safety,
-/// Settings). A themed disc with a lime glyph and a soft shadow, which is how
+/// Settings). A themed disc with a peach glyph and a soft shadow, which is how
 /// every secondary map control reads consistently.
 class _FloatingIconButton extends StatelessWidget {
   const _FloatingIconButton({

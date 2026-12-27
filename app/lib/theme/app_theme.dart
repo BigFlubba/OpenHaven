@@ -3,26 +3,26 @@ import 'package:flutter/services.dart';
 
 /// Brand tokens for OpenHaven.
 ///
-/// Light is Ice (lime on blue-grey paper). Dark is Night (brighter lime on
-/// charcoal). Lime is the action color — buttons and pins — not a wash.
+/// Light is Ice (peach on blue-grey paper). Dark is Night (brighter peach on
+/// navy). Peach is the action color — buttons and pins — not a wash.
 abstract final class AppColors {
-  /// Ice / light lime fill.
-  static const Color accent = Color(0xFF8FD400);
+  /// Ice / light peach fill.
+  static const Color accent = Color(0xFFF99C63);
 
-  /// Night lime fill — a step brighter so it holds on charcoal.
-  static const Color accentBright = Color(0xFFA3E635);
+  /// Night peach fill — a step brighter so it holds on navy.
+  static const Color accentBright = Color(0xFFFFB07C);
 
   /// Pressed / dark stop on the brand gradient.
-  static const Color accentPressed = Color(0xFF78B400);
+  static const Color accentPressed = Color(0xFFE2733D);
 
-  /// Ink on a lime fill. White on lime fails AA.
+  /// Ink on a peach fill. White on peach fails AA.
   static const Color onAccent = Color(0xFF111827);
 
-  /// Lime dark enough to use as a glyph or label on Ice paper (AA).
-  static const Color accentInk = Color(0xFF3F6212);
+  /// Peach dark enough to use as a glyph or label on Ice paper (AA).
+  static const Color accentInk = Color(0xFFB45309);
 
   /// Second stop on brand washes (login, marks).
-  static const Color spark = Color(0xFFC6E86A);
+  static const Color spark = Color(0xFFFDBA84);
 
   /// Secondary / link / second-person pin on Ice.
   static const Color sky = Color(0xFF0284C7);
@@ -43,7 +43,7 @@ abstract final class AppColors {
   static const Color starYellow = Color(0xFFFFC107);
 
   /// History trail + visit markers on the map. Deliberately NOT the brand
-  /// lime: the accent sits on top of the OSM basemap's vegetation greens
+  /// peach: the accent sits on top of the OSM basemap's vegetation greens
   /// (#ADD19E/#CDEBB0), which made the day-detail trail invisible over parks
   /// (Rio de Janeiro regression). Deep violet holds on every basemap surface
   /// — greens, land #F2EFE9, water #AAD3DF, white roads — and is rendered
@@ -57,11 +57,11 @@ abstract final class AppColors {
   static const Color iceBorder = Color(0xFFC9D4DF);
   static const Color iceDot = Color(0x1F0F172A);
 
-  static const Color nightPaper = Color(0xFF1C1E22);
-  static const Color nightSurface = Color(0xFF2A2D33);
+  static const Color nightPaper = Color(0xFF0F1623);
+  static const Color nightSurface = Color(0xFF1B2536);
   static const Color nightInk = Color(0xFFF4F5F7);
   static const Color nightMuted = Color(0xFF9CA3AF);
-  static const Color nightBorder = Color(0xFF3F444C);
+  static const Color nightBorder = Color(0xFF2C3A52);
   static const Color nightDot = Color(0x29FFFFFF);
 
   /// Light-only fallbacks for older hardcoded surfaces.
@@ -100,14 +100,14 @@ class BrandTheme extends ThemeExtension<BrandTheme> {
     accent: AppColors.accentBright,
     accentInk: AppColors.accentBright,
     onAccent: AppColors.onAccent,
-    spark: Color(0xFFD9F99D),
+    spark: Color(0xFFFFD9BC),
   );
 
   final Color paper;
   final Color sheet;
   final Color dot;
   final Color accent;
-  /// Lime used as a glyph or label — darker on Ice, bright on Night.
+  /// Peach used as a glyph or label — darker on Ice, bright on Night.
   final Color accentInk;
   final Color onAccent;
   final Color spark;
@@ -152,7 +152,7 @@ class BrandTheme extends ThemeExtension<BrandTheme> {
   }
 }
 
-/// Brand lime gradient. Stops follow the active [BrandTheme] when a context
+/// Brand peach gradient. Stops follow the active [BrandTheme] when a context
 /// is available; otherwise Ice.
 abstract final class AppGradients {
   static const LinearGradient brand = LinearGradient(
