@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/bigflubba/openhaven/backend/internal/auth"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // DeviceKeyHeader carries the per-device ingest credential as

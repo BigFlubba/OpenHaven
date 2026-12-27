@@ -21,12 +21,12 @@ func TestFilterBatchPoints(t *testing.T) {
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 
 	points := []batchPoint{
-		mkBatchPoint(now, 10, 47.0),        // fresh: kept
-		mkBatchPoint(now, 60, 47.0),        // 1h old: kept (live feed would reject)
-		mkBatchPoint(now, 24*60, 47.0),     // 24h old: kept (< batchMaxAge)
-		mkBatchPoint(now, 8*24*60, 47.0),   // 8d old: rejected (> batchMaxAge)
-		mkBatchPoint(now, -90, 47.0),       // 90m in the future: rejected (> maxTSSkew)
-		{DeviceID: "dev-1", TS: nil, Lat: 47.0, Lon: 11.0}, // no ts: resolved to now
+		mkBatchPoint(now, 10, 47.0),                                                // fresh: kept
+		mkBatchPoint(now, 60, 47.0),                                                // 1h old: kept (live feed would reject)
+		mkBatchPoint(now, 24*60, 47.0),                                             // 24h old: kept (< batchMaxAge)
+		mkBatchPoint(now, 8*24*60, 47.0),                                           // 8d old: rejected (> batchMaxAge)
+		mkBatchPoint(now, -90, 47.0),                                               // 90m in the future: rejected (> maxTSSkew)
+		{DeviceID: "dev-1", TS: nil, Lat: 47.0, Lon: 11.0},                         // no ts: resolved to now
 		{DeviceID: "dev-1", TS: mkBatchPoint(now, 0, 0).TS, Lat: 200.0, Lon: 11.0}, // bad lat
 	}
 

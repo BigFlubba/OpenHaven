@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/coder/websocket"
 	"github.com/bigflubba/openhaven/backend/internal/auth"
 	"github.com/bigflubba/openhaven/backend/internal/models"
+	"github.com/coder/websocket"
 )
 
 // adminWsMember is a family member in the platform-admin members snapshot,

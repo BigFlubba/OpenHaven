@@ -1,7 +1,8 @@
 name: Test
 
-# Quality gate on every pull request. Independent of the APK release workflow.
-# Both jobs target main-compatible code (no stacked feature branches).
+# Quality gate on every pull request and on main. Independent of the APK
+# release workflow. Jobs: backend/updater tests, Flutter analyze+test, iOS
+# simulator parity, Go format+vet, admin-panel build, and Docker image builds.
 
 on:
   pull_request:
@@ -97,3 +98,58 @@ jobs:
             -scheme Runner \
             -destination "platform=iOS Simulator,id=$udid" \
             CODE_SIGNING_ALLOWED=NO
+
+  # Format + vet gate for the Go modules. gofmt runs against the checked-out
+  # (LF) blobs, so CRLF checkouts on developer machines don't matter.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+      - name: gofmt (backend)
+        working-directory: backend
+        run: |
+          out=$(gofmt -l .)
+          if [ -n "$out" ]; then echo "Not gofmt-clean:"; echo "$out"; exit 1; fi
+      - name: go vet (backend)
+        working-directory: backend
+        run: go vet ./...
+      - name: gofmt (updater)
+        working-directory: updater
+        run: |
+          out=$(gofmt -l .)
+          if [ -n "$out" ]; then echo "Not gofmt-clean:"; echo "$out"; exit 1; fi
+      - name: go vet (updater)
+        working-directory: updater
+        run: go vet ./...
+
+  # Admin panel (web/) typecheck + production build. The build output is what
+  # gets embedded into the Go binary, so a broken tsc/vite build fails here.
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Typecheck and build
+        run: npm run build
+
+  # Real deploy-artifact build: the API image (backend/Dockerfile, multi-stage
+  # incl. the embedded admin panel) and the updater sidecar. Catches Dockerfile
+  # and embed regressions that unit tests miss.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API and updater images
+        run: docker compose build api updater

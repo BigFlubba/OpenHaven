@@ -13,8 +13,6 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
 	"github.com/bigflubba/openhaven/backend/internal/auth"
 	"github.com/bigflubba/openhaven/backend/internal/config"
 	"github.com/bigflubba/openhaven/backend/internal/db"
@@ -24,6 +22,8 @@ import (
 	"github.com/bigflubba/openhaven/backend/internal/serverupdate"
 	"github.com/bigflubba/openhaven/backend/internal/sms"
 	web "github.com/bigflubba/openhaven/backend/web"
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
 )
 
 func main() {

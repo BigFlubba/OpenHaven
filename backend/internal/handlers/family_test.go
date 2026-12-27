@@ -5,8 +5,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/go-chi/chi/v5"
 	"github.com/bigflubba/openhaven/backend/internal/models"
+	"github.com/go-chi/chi/v5"
 )
 
 func TestLeaveFamilyBlocked(t *testing.T) {

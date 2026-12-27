@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-chi/chi/v5"
 	"github.com/bigflubba/openhaven/backend/internal/auth"
 	"github.com/bigflubba/openhaven/backend/internal/middleware"
+	"github.com/go-chi/chi/v5"
 )
 
 func TestFamilyHistoryAccess(t *testing.T) {

@@ -8,8 +8,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/bigflubba/openhaven/backend/internal/middleware"
+	"github.com/jackc/pgx/v5"
 )
 
 // Offline backfill: a device that spends hours without data (a hike, a road

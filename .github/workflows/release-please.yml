@@ -1,0 +1,24 @@
+name: Release Please
+
+# Watches main for conventional commits. Accumulates them into a
+# "chore: release X.Y.Z" pull request that bumps .release-please-manifest.json
+# and writes CHANGELOG.md; merging that PR cuts the v* GitHub Release.
+# The apk-* tester releases (apk.yml) stay independent of this flow.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
