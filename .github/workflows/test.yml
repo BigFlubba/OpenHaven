@@ -51,7 +51,7 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+      - uses: BigFlubba/flutter-action@907efc6ef4ce8d2b2590a168dde15d8bed188911 # v2 fork (internal cache pinned to SHA)
         with:
           channel: stable
           flutter-version: '3.47.0'
