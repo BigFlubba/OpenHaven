@@ -1,11 +1,9 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/openhaven/openhaven-logo-horizontal-dark.svg">
-    <img src="assets/brand/openhaven/openhaven-logo-horizontal.svg" alt="OpenHaven" width="560">
+    <img src="assets/brand/openhaven/openhaven-logo-horizontal.svg" alt="OpenHaven" width="720">
   </picture>
 </p>
-
-<h1 align="center">OpenHaven</h1>
 
 <p align="center">
   <strong>A self-hosted family GPS locator.</strong> You run the server.
