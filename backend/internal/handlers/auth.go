@@ -7,11 +7,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/bigflubba/openhaven/backend/internal/auth"
 	"github.com/bigflubba/openhaven/backend/internal/middleware"
 	"github.com/bigflubba/openhaven/backend/internal/models"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type registerRequest struct {

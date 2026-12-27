@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/coder/websocket"
 	"github.com/bigflubba/openhaven/backend/internal/auth"
 	"github.com/bigflubba/openhaven/backend/internal/models"
+	"github.com/coder/websocket"
 )
 
 // wsMember is a family member in the members snapshot, joined to their latest

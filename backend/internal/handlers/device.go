@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/go-chi/chi/v5"
-	"github.com/jackc/pgx/v5"
 	"github.com/bigflubba/openhaven/backend/internal/middleware"
 	"github.com/bigflubba/openhaven/backend/internal/push"
+	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5"
 )
 
 // RegisterDevice registers a new device for the authenticated user.

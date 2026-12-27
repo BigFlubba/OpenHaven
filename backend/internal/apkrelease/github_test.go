@@ -452,8 +452,8 @@ func TestPickAPKAsset(t *testing.T) {
 }
 
 func TestParseRepo(t *testing.T) {
-	owner, name, err := parseRepo("  wheresfrank/openfamily ")
-	if err != nil || owner != "wheresfrank" || name != "openhaven" {
+	owner, name, err := parseRepo("  bigflubba/openhaven ")
+	if err != nil || owner != "bigflubba" || name != "openhaven" {
 		t.Fatalf("parseRepo = %s/%s (%v)", owner, name, err)
 	}
 	if _, _, err := parseRepo("nopath"); err == nil {

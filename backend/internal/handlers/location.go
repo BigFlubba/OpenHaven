@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/bigflubba/openhaven/backend/internal/middleware"
 	"github.com/bigflubba/openhaven/backend/internal/models"
+	"github.com/jackc/pgx/v5"
 )
 
 // maxTSSkew is the maximum allowed client clock skew into the future.

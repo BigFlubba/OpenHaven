@@ -1,0 +1,69 @@
+name: Bug Report
+description: Report a bug in OpenHaven
+title: '[Bug] <your title here>'
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report!
+        Please include your server and app versions — most issues depend on them.
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: To reproduce
+      description: 'Steps to reproduce the behavior:'
+      placeholder: |
+        1. Go to '...'
+        2. Tap / click on '...'
+        3. Scroll down to '...'
+        4. See error
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected behavior
+      description: A clear and concise description of what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: |
+        - **Server version** (release tag, or `docker compose images`):
+        - **App version** (Settings → About):
+        - **Platform**: Android / iOS / web
+        - **Deployment**: Docker Compose / Synology NAS / VPS / LAN
+        - **Map tiles**: public OSM / self-hosted tile server
+      placeholder: |
+        Server: v0.1.0
+        App: 0.1.0+1
+        Platform: Android 15
+        Deployment: Docker Compose
+        Tiles: public OSM
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Server logs (`docker compose logs api`) or app logs, if applicable.
+      render: shell
+    validations:
+      required: false
+  - type: upload
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: If applicable, add screenshots to help explain your problem.
+    validations:
+      required: false

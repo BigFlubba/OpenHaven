@@ -166,11 +166,11 @@ func TestAdminGetDomainStatusDNSTimeoutIsFail(t *testing.T) {
 
 func TestDomainHostname(t *testing.T) {
 	cases := map[string]string{
-		"":                               "",
-		":80":                            "",
-		"localhost":                      "",
-		"localhost:8080":                 "",
-		"127.0.0.1":                      "",
+		"":                              "",
+		":80":                           "",
+		"localhost":                     "",
+		"localhost:8080":                "",
+		"127.0.0.1":                     "",
 		"openhaven.example.com":         "openhaven.example.com",
 		"openhaven.example.com:443":     "openhaven.example.com",
 		"https://openhaven.example.com": "openhaven.example.com",

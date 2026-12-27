@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/bigflubba/openhaven/backend/internal/middleware"
 	"github.com/bigflubba/openhaven/backend/internal/models"
+	"github.com/jackc/pgx/v5"
 )
 
 // inviteError is a user-facing invite-code validation failure (invalid,

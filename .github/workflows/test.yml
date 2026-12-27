@@ -1,12 +1,21 @@
 name: Test
 
-# Quality gate on every pull request. Independent of the APK release workflow.
-# Both jobs target main-compatible code (no stacked feature branches).
+# Quality gate on every pull request and on main. The iOS parity gate lives in
+# ios.yml (path-restricted to app code) and the CA-trust gate in ca-trust.yml
+# (path-restricted to the code it covers), to keep expensive runner minutes —
+# especially macOS — down.
 
 on:
   pull_request:
   push:
     branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   backend:
@@ -15,8 +24,8 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: '1.27.3'
       - name: Test
@@ -28,8 +37,8 @@ jobs:
       run:
         working-directory: updater
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: '1.27.3'
       - name: Test
@@ -41,12 +50,12 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version: '3.47.0'
-          cache: true
+          cache: false
       - name: Dependencies
         run: flutter pub get
       - name: Analyze
@@ -54,46 +63,57 @@ jobs:
       - name: Test
         run: flutter test
 
-  # iOS parity gate. Runs the app on an iOS Simulator in CI — no Apple
-  # Developer account and no signing (simulator builds need none). Keeps the
-  # iOS shell honest so Android-side changes that break the iOS build
-  # (Info.plist keys, plugin registration, Swift compile errors, CocoaPods
-  # integration for the vendored background_locator_2) fail at review time.
-  ios:
-    runs-on: macos-15
+  # Format + vet gate for the Go modules. gofmt runs against the checked-out
+  # (LF) blobs, so CRLF checkouts on developer machines don't matter.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.27.3'
+      - name: gofmt (backend)
+        working-directory: backend
+        run: |
+          out=$(gofmt -l .)
+          if [ -n "$out" ]; then echo "Not gofmt-clean:"; echo "$out"; exit 1; fi
+      - name: go vet (backend)
+        working-directory: backend
+        run: go vet ./...
+      - name: gofmt (updater)
+        working-directory: updater
+        run: |
+          out=$(gofmt -l .)
+          if [ -n "$out" ]; then echo "Not gofmt-clean:"; echo "$out"; exit 1; fi
+      - name: go vet (updater)
+        working-directory: updater
+        run: go vet ./...
+
+  # Admin panel (web/) typecheck + production build. The build output is what
+  # gets embedded into the Go binary, so a broken tsc/vite build fails here.
+  web:
+    runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: app
+        working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          channel: stable
-          flutter-version: '3.47.0'
-          cache: true
-      - name: Dependencies
-        run: flutter pub get
-      - name: Build for the iOS Simulator (unsigned)
-        run: flutter build ios --simulator --no-codesign --debug
-      - name: Boot a simulator, install, and launch the app
-        run: |
-          set -euo pipefail
-          udid=$(xcrun simctl list devices available \
-            | awk -F'[()]' '/iPhone/ && /Shutdown/ {print $2; exit}')
-          if [ -z "$udid" ]; then
-            echo "No available iPhone simulator found"; exit 1
-          fi
-          echo "Booting simulator $udid"
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid" -b
-          xcrun simctl install "$udid" build/ios/iphonesimulator/Runner.app
-          xcrun simctl launch "$udid" app.openhaven
-      - name: RunnerTests (xcodebuild)
-        run: |
-          udid=$(xcrun simctl list devices available \
-            | awk -F'[()]' '/iPhone/ && /Shutdown/ {print $2; exit}')
-          xcodebuild test \
-            -workspace ios/Runner.xcworkspace \
-            -scheme Runner \
-            -destination "platform=iOS Simulator,id=$udid" \
-            CODE_SIGNING_ALLOWED=NO
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Typecheck and build
+        run: npm run build
+
+  # Real deploy-artifact build: the API image (backend/Dockerfile, multi-stage
+  # incl. the embedded admin panel) and the updater sidecar. Catches Dockerfile
+  # and embed regressions that unit tests miss.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build API and updater images
+        run: docker compose build api updater

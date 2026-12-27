@@ -7,11 +7,11 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/bigflubba/openhaven/backend/internal/auth"
 	"github.com/bigflubba/openhaven/backend/internal/push"
 	"github.com/bigflubba/openhaven/backend/internal/serverupdate"
 	"github.com/bigflubba/openhaven/backend/internal/sms"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Server holds shared dependencies for all handlers.

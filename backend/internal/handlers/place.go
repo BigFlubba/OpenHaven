@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/bigflubba/openhaven/backend/internal/middleware"
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
-	"github.com/bigflubba/openhaven/backend/internal/middleware"
 )
 
 // placeOut is the API representation of a place.
@@ -83,7 +83,7 @@ type queryRower interface {
 }
 
 // nullableUUID returns nil when id is empty so PostgreSQL receives NULL
-// instead of ''. places.id is UUID, and '' is invalid input for that type —
+// instead of ”. places.id is UUID, and ” is invalid input for that type —
 // which is what made CreatePlace fail with "failed to check place overlap"
 // even when the family had no other places.
 func nullableUUID(id string) any {
@@ -99,7 +99,7 @@ func nullableUUID(id string) any {
 // of their radii, computed with ST_DWithin on geography (meters).
 //
 // excludeID is the place being updated (empty on create). Empty is sent as
-// NULL so the UUID comparison does not try to cast ''.
+// NULL so the UUID comparison does not try to cast ”.
 func (s *Server) placeOverlaps(ctx context.Context, q queryRower, familyID, excludeID string, lon, lat, radius float64) (bool, error) {
 	var overlaps bool
 	err := q.QueryRow(ctx, `

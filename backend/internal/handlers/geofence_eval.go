@@ -7,8 +7,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/bigflubba/openhaven/backend/internal/push"
+	"github.com/jackc/pgx/v5"
 )
 
 // geofenceDebounceInterval is the minimum time between fired notifications for

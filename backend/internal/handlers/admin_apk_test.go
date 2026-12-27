@@ -56,7 +56,7 @@ func TestLatestApkMissingDir(t *testing.T) {
 // apkTestDir returns a fresh, empty temp dir unique to this test file.
 func apkTestDir(t *testing.T) string {
 	testCounter++
-	dir := filepath.Join(os.TempDir(), "wb-apk-" + fmt.Sprint(testCounter))
+	dir := filepath.Join(os.TempDir(), "wb-apk-"+fmt.Sprint(testCounter))
 	os.RemoveAll(dir)
 	if err := os.Mkdir(dir, 0o755); err != nil {
 		t.Fatalf("mkdir: %s", err)

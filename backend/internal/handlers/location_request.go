@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/go-chi/chi/v5"
 	"github.com/bigflubba/openhaven/backend/internal/middleware"
 	"github.com/bigflubba/openhaven/backend/internal/push"
+	"github.com/go-chi/chi/v5"
 )
 
 const (
