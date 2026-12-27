@@ -2,6 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "release-type": "simple",
   "pull-request-title-pattern": "chore: release ${version}",
+  "bootstrap-sha": "c3d8318f413a77f9de156b068fde8a29e81e46eb",
   "changelog-sections": [
     { "type": "feat", "section": "Features" },
     { "type": "fix", "section": "Bug Fixes" },
@@ -14,5 +15,10 @@
     { "type": "build", "section": "Build System" },
     { "type": "ci", "section": "Continuous Integration" },
     { "type": "chore", "section": "Chores" }
-  ]
+  ],
+  "packages": {
+    ".": {
+      "release-type": "simple"
+    }
+  }
 }
