@@ -3,7 +3,7 @@
 # compose would derive the project name from the directory basename ("repo"
 # inside the container) and spin up a second, conflicting stack. A fixed name
 # keeps both invocations on the same project.
-name: openfamily
+name: openhaven
 
 services:
   caddy:
@@ -14,7 +14,7 @@ services:
       - "443:443"
     environment:
       # Local dev: ":80" (HTTP only). Production: your domain, e.g.
-      # "openfamily.example.com" (Caddy provisions Let's Encrypt automatically).
+      # "openhaven.example.com" (Caddy provisions Let's Encrypt automatically).
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
       # Optional: public address for ntfy (UnifiedPush). Leave empty locally.
       # Production: PUSH_ADDRESS=push.example.com and CADDYFILE=Caddyfile.with-push.
@@ -37,7 +37,7 @@ services:
       HTTP_ADDR: ":8080"
       # Dev default uses sslmode=disable. In production (APP_ENV=production),
       # set DATABASE_URL in .env with sslmode=require or sslmode=verify-full.
-      DATABASE_URL: "${DATABASE_URL:-postgres://${POSTGRES_USER:-openfamily}:${POSTGRES_PASSWORD:-openfamily}@postgres:5432/${POSTGRES_DB:-openfamily}?sslmode=disable}"
+      DATABASE_URL: "${DATABASE_URL:-postgres://${POSTGRES_USER:-openhaven}:${POSTGRES_PASSWORD:-openhaven}@postgres:5432/${POSTGRES_DB:-openhaven}?sslmode=disable}"
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
       ACCESS_TOKEN_TTL: "15m"
       REFRESH_TOKEN_TTL: "720h"
@@ -74,7 +74,7 @@ services:
       # Families/admin follow the latest semver release (not CI apk-* tags).
       # The server fetches that asset on download; it does not build APKs.
       APK_DIR: ${APK_DIR:-/data/apk}
-      APK_GITHUB_REPO: ${APK_GITHUB_REPO:-wheresfrank/openfamily}
+      APK_GITHUB_REPO: ${APK_GITHUB_REPO:-BigFlubba/OpenHaven}
       APK_GITHUB_TOKEN: ${APK_GITHUB_TOKEN:-}
       # In-admin "Update server" button: the API proxies to the updater sidecar
       # below (same shared token). Leave UPDATER_TOKEN empty to disable server
@@ -109,9 +109,9 @@ services:
     image: timescale/timescaledb-ha:pg16
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-openfamily}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-openfamily}
-      POSTGRES_DB: ${POSTGRES_DB:-openfamily}
+      POSTGRES_USER: ${POSTGRES_USER:-openhaven}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-openhaven}
+      POSTGRES_DB: ${POSTGRES_DB:-openhaven}
     volumes:
       - pgdata:/home/postgres/pgdata/data
     healthcheck:

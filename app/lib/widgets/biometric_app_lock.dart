@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../services/biometric_service.dart';
 import '../services/token_storage.dart';
 import '../theme/app_theme.dart';
-import 'openfamily_brand.dart';
+import 'openhaven_brand.dart';
 
 /// Places an opaque biometric lock above the entire navigator.
 ///
@@ -434,10 +434,10 @@ class _BiometricLockView extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Center(child: OpenFamilyMark(size: 88)),
+                        const Center(child: OpenHavenMark(size: 88)),
                         const SizedBox(height: 24),
                         Text(
-                          'OpenFamily is locked',
+                          'OpenHaven is locked',
                           textAlign: TextAlign.center,
                           style: Theme.of(context)
                               .textTheme

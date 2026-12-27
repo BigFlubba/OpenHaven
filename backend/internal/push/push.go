@@ -434,7 +434,7 @@ func (c *apnsClient) send(ctx context.Context, deviceToken, title, body string) 
 // sendSilent delivers a background (machine-to-machine) message: no alert is
 // shown, iOS wakes the app in the background and hands it the payload. The
 // command JSON travels under the custom "of" key (the client's
-// AppDelegate forwards it over the app.openfamily/apns channel).
+// AppDelegate forwards it over the app.openhaven/apns channel).
 //
 // Per Apple's APNs contract, content-available pushes use the "background"
 // push type and priority 5 (background requests should not starve user alerts,

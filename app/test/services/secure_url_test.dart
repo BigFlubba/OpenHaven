@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openfamily/services/secure_url.dart';
+import 'package:openhaven/services/secure_url.dart';
 
 void main() {
   test('accepts HTTPS URLs with hosts and template paths', () {

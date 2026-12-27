@@ -17,7 +17,7 @@ import (
 
 const (
 	defaultAPI  = "https://api.github.com"
-	userAgent   = "openfamily-server-update"
+	userAgent   = "openhaven-server-update"
 	checkExpiry = 10 * time.Minute
 )
 

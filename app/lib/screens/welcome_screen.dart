@@ -4,7 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../services/app_config.dart';
 import '../theme/app_theme.dart';
-import '../widgets/openfamily_brand.dart';
+import '../widgets/openhaven_brand.dart';
 import 'login_screen.dart';
 import 'sign_up_screen.dart';
 
@@ -42,7 +42,7 @@ class WelcomeScreen extends StatelessWidget {
               children: [
                 TileLayer(
                   urlTemplate: kTileUrl,
-                  userAgentPackageName: 'app.openfamily',
+                  userAgentPackageName: 'app.openhaven',
                 ),
               ],
             ),
@@ -61,14 +61,14 @@ class WelcomeScreen extends StatelessWidget {
                 children: [
                   const Spacer(),
                   const Center(
-                    child: OpenFamilyMark(
+                    child: OpenHavenMark(
                       size: 112,
                       brightness: Brightness.light,
                     ),
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'OpenFamily',
+                    'OpenHaven',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                           fontWeight: FontWeight.w800,

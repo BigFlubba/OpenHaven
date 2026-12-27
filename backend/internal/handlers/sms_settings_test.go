@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/wheresfrank/openfamily/backend/internal/sms"
+	"github.com/bigflubba/openhaven/backend/internal/sms"
 )
 
 func TestPrepareStoredSMSSettingsRequiresSIDAndFrom(t *testing.T) {

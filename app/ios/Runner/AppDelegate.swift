@@ -17,9 +17,9 @@ import UserNotifications
     GeneratedPluginRegistrant.register(with: self)
     let ok = super.application(application, didFinishLaunchingWithOptions: launchOptions)
 
-    if let registrar = self.registrar(forPlugin: "OpenFamilyApns") {
+    if let registrar = self.registrar(forPlugin: "OpenHavenApns") {
       let channel = FlutterMethodChannel(
-        name: "app.openfamily/apns",
+        name: "app.openhaven/apns",
         binaryMessenger: registrar.messenger()
       )
       apnsChannel = channel

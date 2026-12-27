@@ -249,7 +249,7 @@ class _AccuracyMapPreview extends StatelessWidget {
           children: [
             TileLayer(
               urlTemplate: kTileUrl,
-              userAgentPackageName: 'app.openfamily',
+              userAgentPackageName: 'app.openhaven',
             ),
             CircleLayer(
               circles: [

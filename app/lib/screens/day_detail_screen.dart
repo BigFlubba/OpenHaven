@@ -337,7 +337,7 @@ class _TrailMap extends StatelessWidget {
         children: [
           TileLayer(
             urlTemplate: kTileUrl,
-            userAgentPackageName: 'app.openfamily',
+            userAgentPackageName: 'app.openhaven',
           ),
           if (trail.length >= 2)
             PolylineLayer(

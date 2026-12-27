@@ -1,6 +1,6 @@
 # Privacy
 
-OpenFamily is a self-hosted family location tracker. This document describes
+OpenHaven is a self-hosted family location tracker. This document describes
 what the software stores and who can see it. The operator of each deployment
 is the data controller for that instance. The app requires an HTTPS server URL
 and refuses cleartext HTTP connections.
@@ -77,6 +77,6 @@ For a request about account data on a deployment, contact that server's
 operator; the software publisher cannot access or delete data on an
 independently operated server. Users can delete an account in the app or
 follow the public [account deletion instructions](https://openfamily.app/delete-account.html).
-For OpenFamily software support or help finding the right deletion steps,
+For OpenHaven software support or help finding the right deletion steps,
 contact `contact@openfamily.app`. The public [privacy policy](https://openfamily.app/privacy.html)
 describes data handling and external services.

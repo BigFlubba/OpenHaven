@@ -42,11 +42,11 @@ export function LoginPage({ onLoggedIn }: LoginPageProps) {
           <span className="wb-login-mark" aria-hidden="true">
             <img
               className="wb-login-logo"
-              src="/admin/brand/openfamily-icon-on-accent.svg"
+              src="/admin/brand/openhaven-icon-on-accent.svg"
               alt=""
             />
           </span>
-          <span className="wb-login-wordmark">OpenFamily</span>
+          <span className="wb-login-wordmark">OpenHaven</span>
         </div>
         <div className="wb-login-aside-body">
           <h2 className="wb-login-aside-title">Self-hosted family location, in your control.</h2>
@@ -56,13 +56,13 @@ export function LoginPage({ onLoggedIn }: LoginPageProps) {
             administrators also get user, build, and server-wide tools.
           </p>
         </div>
-        <div className="wb-login-aside-foot">OpenFamily · v0.1</div>
+        <div className="wb-login-aside-foot">OpenHaven · v0.1</div>
       </aside>
 
       <main className="wb-login-main">
         <div className="wb-login-card">
           <h1 className="wb-login-h1">Sign in</h1>
-          <p className="wb-login-sub">Use your OpenFamily account to continue.</p>
+          <p className="wb-login-sub">Use your OpenHaven account to continue.</p>
 
           <form ref={formRef} onSubmit={submit} className="wb-login-form" noValidate>
             <div className="wb-field">

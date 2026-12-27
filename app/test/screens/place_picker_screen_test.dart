@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openfamily/models/place.dart';
-import 'package:openfamily/screens/place_picker_screen.dart';
-import 'package:openfamily/services/geocoding_service.dart';
+import 'package:openhaven/models/place.dart';
+import 'package:openhaven/screens/place_picker_screen.dart';
+import 'package:openhaven/services/geocoding_service.dart';
 
 void main() {
   test('geocoding is off unless a Nominatim URL is configured', () {

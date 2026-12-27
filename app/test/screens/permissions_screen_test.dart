@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openfamily/screens/permissions_screen.dart';
-import 'package:openfamily/theme/app_theme.dart';
+import 'package:openhaven/screens/permissions_screen.dart';
+import 'package:openhaven/theme/app_theme.dart';
 
 void main() {
   testWidgets('disclosure fits a small phone and precedes location consent',

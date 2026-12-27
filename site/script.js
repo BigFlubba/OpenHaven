@@ -123,8 +123,8 @@
     }
 
     var defaultCommands = [
-      "git clone https://github.com/wheresfrank/openfamily.git openfamily",
-      "cd openfamily",
+      "git clone https://github.com/wheresfrank/openfamily.git openhaven",
+      "cd openhaven",
       "cp .env.example .env",
       "docker compose up -d --build"
     ].join("\n");

@@ -32,8 +32,8 @@ func TestSettingsEnabled(t *testing.T) {
 }
 
 func TestNormalizePublicBaseURL(t *testing.T) {
-	got, err := NormalizePublicBaseURL(" https://openfamily.example.com/ ")
-	if err != nil || got != "https://openfamily.example.com" {
+	got, err := NormalizePublicBaseURL(" https://openhaven.example.com/ ")
+	if err != nil || got != "https://openhaven.example.com" {
 		t.Fatalf("got %q err=%v", got, err)
 	}
 	if _, err := NormalizePublicBaseURL("http://insecure.example"); err == nil {

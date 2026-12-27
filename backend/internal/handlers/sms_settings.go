@@ -8,8 +8,8 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/wheresfrank/openfamily/backend/internal/middleware"
-	"github.com/wheresfrank/openfamily/backend/internal/sms"
+	"github.com/bigflubba/openhaven/backend/internal/middleware"
+	"github.com/bigflubba/openhaven/backend/internal/sms"
 )
 
 const (

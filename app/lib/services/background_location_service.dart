@@ -435,11 +435,11 @@ class BackgroundLocationService {
           wakeLockTime: 60,
           client: LocationClient.google,
           androidNotificationSettings: AndroidNotificationSettings(
-            notificationChannelName: 'OpenFamily',
-            notificationTitle: 'OpenFamily',
+            notificationChannelName: 'OpenHaven',
+            notificationTitle: 'OpenHaven',
             notificationMsg: 'Sharing your location with your family',
             notificationBigMsg:
-                'OpenFamily is sharing your location in the background so your '
+                'OpenHaven is sharing your location in the background so your '
                 'family can see where you are.',
           ),
         ),

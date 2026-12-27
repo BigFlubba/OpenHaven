@@ -1,4 +1,4 @@
-module github.com/wheresfrank/openfamily/backend
+module github.com/bigflubba/openhaven/backend
 
 go 1.27.3
 

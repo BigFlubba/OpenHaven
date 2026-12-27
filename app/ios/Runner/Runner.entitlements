@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<!-- Remote notifications (APNs) drive the family alert + location-refresh
-	     push channel on iOS (AppDelegate's app.openfamily/apns channel).
+	     push channel on iOS (AppDelegate's app.openhaven/apns channel).
 	     Registering for remote notifications fails at runtime without this
 	     entitlement. Automatic signing swaps "development" for "production"
 	     on App Store/TestFlight distributions automatically. -->

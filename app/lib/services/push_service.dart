@@ -18,7 +18,7 @@ class PushService {
 
   static const String _prefKey = 'push_notifications_enabled';
   static const MethodChannel _apns = MethodChannel(
-    'app.openfamily/apns',
+    'app.openhaven/apns',
   );
 
   static final FlutterLocalNotificationsPlugin _local =
@@ -202,7 +202,7 @@ class PushService {
         await LocationRefreshService.handlePush(body);
     if (result == LocationRefreshResult.notCommand) {
       await showForeground(
-        'OpenFamily',
+        'OpenHaven',
         body.trim().isEmpty ? 'New notification' : body,
       );
     }

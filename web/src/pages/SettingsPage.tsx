@@ -537,7 +537,7 @@ export function SettingsPage({ email, onLogout }: SettingsPageProps) {
           <dl className="wb-settings-list wb-settings-list-row">
             <div>
               <dt>App</dt>
-              <dd>OpenFamily</dd>
+              <dd>OpenHaven</dd>
             </div>
             <div>
               <dt>Version</dt>

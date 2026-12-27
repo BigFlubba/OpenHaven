@@ -10,9 +10,9 @@ class DeviceService {
   DeviceService._();
 
   /// App version reported to the backend. Override at build time with
-  /// `--dart-define=OPENFAMILY_APP_VERSION=...`.
+  /// `--dart-define=OPENHAVEN_APP_VERSION=...`.
   static const String _appVersion = String.fromEnvironment(
-    'OPENFAMILY_APP_VERSION',
+    'OPENHAVEN_APP_VERSION',
     defaultValue: '0.1.0',
   );
 
@@ -110,7 +110,7 @@ class DeviceService {
       case TargetPlatform.android:
         return 'Android device';
       default:
-        return 'OpenFamily device';
+        return 'OpenHaven device';
     }
   }
 }

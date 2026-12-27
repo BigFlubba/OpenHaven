@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:openfamily/services/location_refresh_service.dart';
+import 'package:openhaven/services/location_refresh_service.dart';
 
 void main() {
   final DateTime now = DateTime.utc(2026, 8, 25, 12);

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/wheresfrank/openfamily/backend/internal/sms"
+	"github.com/bigflubba/openhaven/backend/internal/sms"
 )
 
 func TestAllowAuthNilLimiter(t *testing.T) {

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:openfamily/models/member.dart';
-import 'package:openfamily/models/place.dart';
-import 'package:openfamily/services/member_mapper.dart';
+import 'package:openhaven/models/member.dart';
+import 'package:openhaven/models/place.dart';
+import 'package:openhaven/services/member_mapper.dart';
 
 void main() {
   group('member avatar metadata', () {

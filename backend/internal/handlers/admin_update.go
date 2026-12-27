@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/wheresfrank/openfamily/backend/internal/middleware"
+	"github.com/bigflubba/openhaven/backend/internal/middleware"
 )
 
 // proxy timeouts. Status/log calls are quick; apply returns 202 as soon as

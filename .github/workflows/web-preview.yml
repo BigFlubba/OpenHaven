@@ -26,13 +26,13 @@ jobs:
           flutter-version: '3.47.0'
           cache: true
       - name: Add the web platform (generated on demand; not committed)
-        run: flutter create --platforms=web --project-name openfamily .
+        run: flutter create --platforms=web --project-name openhaven .
       - name: Dependencies
         run: flutter pub get
       - name: Build web (under /app/ for the device-frame preview server)
         # The frame rehearses iOS; make platform copy read as iOS even though
         # the rendering engine is the web.
-        run: flutter build web --release --base-href /app/ --dart-define=OPENFAMILY_PLATFORM_OVERRIDE=ios
+        run: flutter build web --release --base-href /app/ --dart-define=OPENHAVEN_PLATFORM_OVERRIDE=ios
       - name: Upload web build
         uses: actions/upload-artifact@v4
         with:

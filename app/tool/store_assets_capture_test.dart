@@ -11,14 +11,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:openfamily/models/member.dart';
-import 'package:openfamily/screens/server_config_screen.dart';
-import 'package:openfamily/screens/people_screen.dart';
-import 'package:openfamily/screens/places_screen.dart';
-import 'package:openfamily/screens/invite_screen.dart';
-import 'package:openfamily/screens/map_screen.dart';
-import 'package:openfamily/services/server_config.dart';
-import 'package:openfamily/theme/app_theme.dart';
+import 'package:openhaven/models/member.dart';
+import 'package:openhaven/screens/server_config_screen.dart';
+import 'package:openhaven/screens/people_screen.dart';
+import 'package:openhaven/screens/places_screen.dart';
+import 'package:openhaven/screens/invite_screen.dart';
+import 'package:openhaven/screens/map_screen.dart';
+import 'package:openhaven/services/server_config.dart';
+import 'package:openhaven/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -88,7 +88,7 @@ void main() {
               home: screen)));
       await tester.runAsync(() async {
         await precacheImage(
-            const AssetImage('assets/branding/openfamily-icon.png'),
+            const AssetImage('assets/branding/openhaven-icon.png'),
             key.currentContext!);
       });
       await tester.pumpAndSettle();
@@ -242,7 +242,7 @@ void main() {
                 return http.Response.bytes(
                     tile.existsSync()
                         ? tile.readAsBytesSync()
-                        : File('assets/branding/openfamily-icon.png')
+                        : File('assets/branding/openhaven-icon.png')
                             .readAsBytesSync(),
                     200,
                     headers: {'content-type': 'image/png'});

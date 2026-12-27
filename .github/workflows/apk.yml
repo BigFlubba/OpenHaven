@@ -77,7 +77,7 @@ jobs:
       - name: Keep Google Play bundle for manual upload
         uses: actions/upload-artifact@v4
         with:
-          name: openfamily-play-bundle-${{ github.run_number }}
+          name: openhaven-play-bundle-${{ github.run_number }}
           path: app/build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
@@ -86,16 +86,16 @@ jobs:
           set -euo pipefail
           APK=$(find app/build/app/outputs -name 'app-release.apk' -print -quit)
           test -n "$APK" || { echo "APK not found after build" >&2; exit 1; }
-          cp "$APK" openfamily-release.apk
-          echo "Staged $APK -> openfamily-release.apk"
-          ls -lh openfamily-release.apk
+          cp "$APK" openhaven-release.apk
+          echo "Staged $APK -> openhaven-release.apk"
+          ls -lh openhaven-release.apk
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
           name: Android APK ${{ github.run_number }}
-          files: openfamily-release.apk
+          files: openhaven-release.apk
           fail_on_unmatched_files: true
           overwrite_files: true
           make_latest: false

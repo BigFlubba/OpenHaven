@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openfamily/models/emergency_contact.dart';
-import 'package:openfamily/screens/safety_screen.dart';
-import 'package:openfamily/services/contact_picker.dart';
-import 'package:openfamily/services/emergency_contact_service.dart';
+import 'package:openhaven/models/emergency_contact.dart';
+import 'package:openhaven/screens/safety_screen.dart';
+import 'package:openhaven/services/contact_picker.dart';
+import 'package:openhaven/services/emergency_contact_service.dart';
 
 class _FakeContactService extends EmergencyContactService {
   _FakeContactService(this.store);

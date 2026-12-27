@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/wheresfrank/openfamily/backend/internal/middleware"
-	"github.com/wheresfrank/openfamily/backend/internal/push"
+	"github.com/bigflubba/openhaven/backend/internal/middleware"
+	"github.com/bigflubba/openhaven/backend/internal/push"
 )
 
 const (
@@ -275,7 +275,7 @@ func (s *Server) dispatchLocationRequest(parent context.Context, body []byte, us
 	for _, endpoint := range endpoints {
 		dispatchCtx, cancel := context.WithTimeout(parent, 12*time.Second)
 		err := s.Push.Dispatch(dispatchCtx, push.Notification{
-			Title:               "OpenFamily location refresh",
+			Title:               "OpenHaven location refresh",
 			Body:                string(body),
 			Platform:            "android",
 			UnifiedPushEndpoint: endpoint,
@@ -292,7 +292,7 @@ func (s *Server) dispatchLocationRequest(parent context.Context, body []byte, us
 	for _, token := range tokens {
 		dispatchCtx, cancel := context.WithTimeout(parent, 12*time.Second)
 		err := s.Push.Dispatch(dispatchCtx, push.Notification{
-			Title:     "OpenFamily location refresh",
+			Title:     "OpenHaven location refresh",
 			Body:      string(body),
 			Silent:    true,
 			Platform:  "ios",

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openfamily/screens/server_config_screen.dart';
-import 'package:openfamily/services/server_config.dart';
+import 'package:openhaven/screens/server_config_screen.dart';
+import 'package:openhaven/services/server_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

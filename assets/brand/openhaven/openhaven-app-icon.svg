@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
-  <title id="title">OpenFamily app icon</title>
-  <desc id="desc">The OpenFamily open location pin on the product's charcoal surface.</desc>
+  <title id="title">OpenHaven app icon</title>
+  <desc id="desc">The OpenHaven open location pin on the product's charcoal surface.</desc>
   <rect width="256" height="256" rx="58" fill="#1C1E22" stroke="none"/>
   <g transform="translate(16 14) scale(0.875)">
     <path d="M179 49 C165 36 147 28 128 28 C80 28 44 65 44 112 C44 163 87 204 128 230 C169 204 212 163 212 112 C212 94 207 78 198 62" fill="none" stroke="#A3E635" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>

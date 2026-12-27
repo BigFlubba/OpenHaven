@@ -1,11 +1,11 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/openfamily/openfamily-logo-horizontal-dark.svg">
-    <img src="assets/brand/openfamily/openfamily-logo-horizontal.svg" alt="OpenFamily" width="560">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/openhaven/openhaven-logo-horizontal-dark.svg">
+    <img src="assets/brand/openhaven/openhaven-logo-horizontal.svg" alt="OpenHaven" width="560">
   </picture>
 </p>
 
-<h1 align="center">OpenFamily</h1>
+<h1 align="center">OpenHaven</h1>
 
 <p align="center">
   <strong>A self-hosted family GPS locator.</strong> You run the server.
@@ -24,7 +24,14 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-PostGIS%20%2B%20TimescaleDB-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-OpenFamily is an open-source alternative to commercial family locators
+> [!IMPORTANT]
+> 🚧 **Work in progress — rebrand and extension in flight**
+>
+> **OpenHaven** is a fork of [OpenFamily](https://github.com/wheresfrank/openfamily) (AGPL-3.0, by wheresfrank), being rebranded and extended. The transition will take time: the core (Go API + Flutter app + Docker stack) stays as-is for now, while branding, site, and artwork are being migrated, and new capabilities are being built on top — starting with per-person visibility control ("who sees what") and permission templates.
+>
+> Until the transition completes, some internal identifiers, links, and artwork may still reference OpenFamily or its [openfamily.app](https://openfamily.app) site. License and copyright notices are retained per AGPL-3.0.
+
+OpenHaven is an open-source alternative to commercial family locators
 (a self-hosted Life360 alternative). A Flutter app for Android and iOS talks
 to a Go API you host with Docker — on a VPS, a Synology NAS, or a machine on
 your LAN. There is no vendor cloud, no analytics SDK, and no Google Play
@@ -35,7 +42,7 @@ This repository is a **family GPS location tracker**. It is not
 different product: a self-hosted family **organizer** (calendar, shopping,
 chores) that currently ranks first in GitHub search for the same name.
 
-![OpenFamily — keep your family close without giving up your privacy](assets/brand/openfamily/openfamily-social-card.png)
+![OpenHaven — keep your family close without giving up your privacy](assets/brand/openhaven/openhaven-social-card.png)
 
 ```
 ┌──────────┐   ┌──────────┐   ┌──────────────────────────────┐
@@ -70,7 +77,7 @@ chores) that currently ranks first in GitHub search for the same name.
 ## Why self-host this
 
 Commercial family trackers send live coordinates to someone else's cloud and
-monetize the result. OpenFamily is the opposite posture:
+monetize the result. OpenHaven is the opposite posture:
 
 - **You own the data.** Locations, places, and history live in your Postgres.
 - **Android push is self-hosted.** [UnifiedPush](https://unifiedpush.org/) via
@@ -176,7 +183,7 @@ need a valid invite code.
 
 On-site write-up: [openfamily.app/compare](https://openfamily.app/compare/).
 
-| | OpenFamily | Life360-class apps | [OwnTracks](https://owntracks.org/) | [Traccar](https://www.traccar.org/) | [Dawarich](https://dawarich.app/) |
+| | OpenHaven | Life360-class apps | [OwnTracks](https://owntracks.org/) | [Traccar](https://www.traccar.org/) | [Dawarich](https://dawarich.app/) |
 |---|---|---|---|---|---|
 | Self-hosted | Yes | No | Yes | Yes | Yes |
 | Family map + SOS | Yes | Yes | No | Weak | No |
@@ -202,7 +209,7 @@ docker compose up -d --build
 ```
 
 Existing deployments should retain their current `DATABASE_URL`,
-`POSTGRES_USER`, and `POSTGRES_DB` values during the upgrade. The OpenFamily
+`POSTGRES_USER`, and `POSTGRES_DB` values during the upgrade. The OpenHaven
 database defaults are for fresh installations and do not rename stored data.
 
 The API is at `http://localhost` (via Caddy):
@@ -240,12 +247,12 @@ before you invite anyone.
 ## Family setup
 
 1. Install the Android APK (admin **Builds** page or the latest GitHub Release).
-2. Enter your server URL (for example `https://openfamily.example.com`).
+2. Enter your server URL (for example `https://openhaven.example.com`).
 3. Create or join a family (invite code if the operator closed registration).
 4. Allow **Always** location and notifications. On Android, grant the battery
    exemption under Settings → Background updates.
 5. Install [ntfy](https://ntfy.sh/) so SOS, geofence, and check-in alerts
-   arrive when OpenFamily is closed.
+   arrive when OpenHaven is closed.
 
 Privacy details: [PRIVACY.md](PRIVACY.md) ([on the site](https://openfamily.app/privacy/)).
 Operator hardening: [docs/self-hosting.md](docs/self-hosting.md)
@@ -260,10 +267,10 @@ places, safety, history, and foreground + background location reporting.
 cd app
 flutter create .        # generates missing platform scaffolding
 flutter pub get
-flutter run --dart-define=OPENFAMILY_API_URL=http://localhost
+flutter run --dart-define=OPENHAVEN_API_URL=http://localhost
 ```
 
-| Target | `OPENFAMILY_API_URL` |
+| Target | `OPENHAVEN_API_URL` |
 |---|---|
 | iOS simulator | `http://localhost` |
 | Android emulator | `http://10.0.2.2` (host loopback from inside the emulator) |
@@ -474,7 +481,7 @@ For a fully private map, host your own tiles. The simplest option is
 3. In Container Manager → **Project**, point at `docker-compose.yml`, or SSH:
 
    ```bash
-   cd /path/to/openfamily
+   cd /path/to/openhaven
    cp .env.example .env   # set strong secrets
    docker compose up -d --build
    ```
@@ -483,8 +490,8 @@ For a fully private map, host your own tiles. The simplest option is
    snapshots, and schedule `pg_dump`.
 5. **Remote access:** do **not** expose ports publicly if you can avoid it.
    Use Tailscale or WireGuard, then set
-   `SITE_ADDRESS=openfamily.<your-tailnet>.ts.net` so Caddy gets a real
-   certificate. For a public domain, set `SITE_ADDRESS=openfamily.example.com`
+   `SITE_ADDRESS=openhaven.<your-tailnet>.ts.net` so Caddy gets a real
+   certificate. For a public domain, set `SITE_ADDRESS=openhaven.example.com`
    and open 80/443.
 6. **ntfy / UnifiedPush:** set `PUSH_ADDRESS` and `NTFY_BASE_URL` so Android
    push works over TLS. `PUSH_ADDRESS` alone does not enable TLS — add a
@@ -499,7 +506,7 @@ For a fully private map, host your own tiles. The simplest option is
 |---|---|---|
 | `HTTP_ADDR` | `:8080` | API listen address |
 | `DATABASE_URL` | local dev URL | PostgreSQL connection string |
-| `POSTGRES_USER` / `POSTGRES_DB` | `openfamily` | Database identity for fresh Compose installs |
+| `POSTGRES_USER` / `POSTGRES_DB` | `openhaven` | Database identity for fresh Compose installs |
 | `JWT_SECRET` | `change-me-in-production` | JWT signing secret (**set this**) |
 | `ACCESS_TOKEN_TTL` | `15m` | Access token lifetime |
 | `REFRESH_TOKEN_TTL` | `720h` | Refresh token lifetime |
@@ -527,9 +534,9 @@ For a fully private map, host your own tiles. The simplest option is
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `OPENFAMILY_API_URL` | *(empty)* | Backend base URL (runtime screen if unset) |
-| `OPENFAMILY_NOMINATIM_URL` | *(empty)* | Optional Nominatim endpoint for address search |
-| `OPENFAMILY_APP_VERSION` | `0.1.0` | Version reported when registering this device |
+| `OPENHAVEN_API_URL` | *(empty)* | Backend base URL (runtime screen if unset) |
+| `OPENHAVEN_NOMINATIM_URL` | *(empty)* | Optional Nominatim endpoint for address search |
+| `OPENHAVEN_APP_VERSION` | `0.1.0` | Version reported when registering this device |
 
 ## Security
 
@@ -665,7 +672,7 @@ at API startup.
 ```bash
 cd backend
 go build -o server ./cmd/server
-DATABASE_URL="postgres://openfamily:openfamily@localhost:5432/openfamily?sslmode=disable" \
+DATABASE_URL="postgres://openhaven:openhaven@localhost:5432/openhaven?sslmode=disable" \
 JWT_SECRET="$(openssl rand -base64 48)" \
 ./server
 ```
@@ -710,7 +717,7 @@ Report security issues privately — see [SECURITY.md](SECURITY.md).
 
 ## License
 
-OpenFamily is licensed under the [GNU Affero General Public License
+OpenHaven is licensed under the [GNU Affero General Public License
 v3.0](LICENSE).
 
 ## Acknowledgments

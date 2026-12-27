@@ -34,7 +34,7 @@
     </queries>
 
     <application
-        android:label="OpenFamily"
+        android:label="OpenHaven"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

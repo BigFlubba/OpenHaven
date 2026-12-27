@@ -9,8 +9,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
-	"github.com/wheresfrank/openfamily/backend/internal/middleware"
-	"github.com/wheresfrank/openfamily/backend/internal/push"
+	"github.com/bigflubba/openhaven/backend/internal/middleware"
+	"github.com/bigflubba/openhaven/backend/internal/push"
 )
 
 // RegisterDevice registers a new device for the authenticated user.

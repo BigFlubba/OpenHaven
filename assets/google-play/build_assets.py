@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = Path(__file__).resolve().parent
-BRAND = ROOT.parent / 'brand' / 'openfamily'
+BRAND = ROOT.parent / 'brand' / 'openhaven'
 OUT = ROOT / 'upload'
 OUT.mkdir(exist_ok=True)
 INK, LIME, WHITE, MUTED = '#1C1E22', '#A3E635', '#F4F5F7', '#B7C2CF'
@@ -22,7 +22,7 @@ def canvas(w, h):
             d.ellipse((x, y, x+2, y+2), fill='#30343A')
     return im
 
-icon = Image.open(BRAND / 'openfamily-app-icon.png').convert('RGBA')
+icon = Image.open(BRAND / 'openhaven-app-icon.png').convert('RGBA')
 # Google applies the corner mask; flatten the existing transparent corners.
 square = Image.new('RGBA', icon.size, INK)
 square.alpha_composite(icon)
@@ -37,7 +37,7 @@ specs = [
 for idx, (name, title, label, subtitle) in enumerate(specs, 1):
     im = canvas(1080,1920)
     d = ImageDraw.Draw(im)
-    d.text((72,55), 'OPENFAMILY', font=font(25,True), fill=LIME)
+    d.text((72,55), 'OPENHAVEN', font=font(25,True), fill=LIME)
     d.text((72,111), title, font=font(64,True), fill=WHITE)
     d.text((72,197), subtitle, font=font(31), fill=MUTED)
     shot = Image.open(ROOT / 'raw' / f'{name}.png').convert('RGB').resize((900,1500),Image.Resampling.LANCZOS)
@@ -54,7 +54,7 @@ for idx, (name, title, label, subtitle) in enumerate(specs, 1):
 mapshot=Image.open(ROOT/'raw'/'05-map.png').convert('RGB').resize((900,1500),Image.Resampling.LANCZOS)
 im=canvas(1080,1920)
 d=ImageDraw.Draw(im)
-d.text((72,55),'OPENFAMILY',font=font(25,True),fill=LIME)
+d.text((72,55),'OPENHAVEN',font=font(25,True),fill=LIME)
 d.text((72,111),'Your family, on the map.',font=font(64,True),fill=WHITE)
 d.text((72,197),'See shared locations at a glance.',font=font(31),fill=MUTED)
 mask=Image.new('L',mapshot.size,0)
@@ -69,7 +69,7 @@ im.save(OUT/'05-map.png',optimize=True)
 
 im=canvas(1024,500)
 d=ImageDraw.Draw(im)
-d.text((64,59),'OPENFAMILY',font=font(21,True),fill=LIME)
+d.text((64,59),'OPENHAVEN',font=font(21,True),fill=LIME)
 d.text((64,111),'Family location',font=font(53,True),fill=WHITE)
 d.text((64,173),'sharing. Hosted',font=font(53,True),fill=WHITE)
 d.text((64,235),'by you.',font=font(53,True),fill=WHITE)

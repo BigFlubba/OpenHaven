@@ -1,6 +1,6 @@
-# OpenFamily
+# OpenHaven
 
-> OpenFamily is a self-hosted, privacy-first family location tracker (a Life360 alternative). You run the server. Family GPS locations never leave it.
+> OpenHaven is a self-hosted, privacy-first family location tracker (a Life360 alternative). You run the server. Family GPS locations never leave it.
 
 Canonical site: https://openfamily.app/
 Canonical repository: https://github.com/wheresfrank/openfamily

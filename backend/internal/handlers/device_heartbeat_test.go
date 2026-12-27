@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/wheresfrank/openfamily/backend/internal/middleware"
+	"github.com/bigflubba/openhaven/backend/internal/middleware"
 )
 
 // TestHeartbeatDeviceUnauthenticated verifies the heartbeat endpoint requires

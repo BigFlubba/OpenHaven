@@ -1,6 +1,6 @@
-# Caddy reverse proxy for OpenFamily.
+# Caddy reverse proxy for OpenHaven.
 #
-# SITE_ADDRESS: the public address for the API (e.g. "openfamily.example.com"
+# SITE_ADDRESS: the public address for the API (e.g. "openhaven.example.com"
 # for production with automatic HTTPS, or ":80" for local HTTP-only dev).
 #
 # ntfy is NOT published on the public internet in docker-compose.yml (loopback

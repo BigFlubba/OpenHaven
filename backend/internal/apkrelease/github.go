@@ -22,9 +22,9 @@ import (
 
 const (
 	defaultAPI      = "https://api.github.com"
-	cachedName      = "openfamily-release.apk"
+	cachedName      = "openhaven-release.apk"
 	metaName        = ".apk-release.json"
-	userAgent       = "openfamily-apk-sync"
+	userAgent       = "openhaven-apk-sync"
 	metaTimeout     = 15 * time.Second
 	fetchTimeout    = 5 * time.Minute
 	releasesPerPage = 100

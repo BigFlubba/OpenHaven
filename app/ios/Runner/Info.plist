@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>OpenFamily</string>
+	<string>OpenHaven</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>openfamily</string>
+	<string>openhaven</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -41,17 +41,17 @@
 	</array>
 	<!-- Location permissions (used by the background-location phase). -->
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>OpenFamily tracks your location in the background so your family can see where you are.</string>
+	<string>OpenHaven tracks your location in the background so your family can see where you are.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>OpenFamily uses your location to show your position on the family map.</string>
+	<string>OpenHaven uses your location to show your position on the family map.</string>
 	<!-- Motion & fitness (Core Motion) — requested only on supported devices. -->
 	<key>NSMotionUsageDescription</key>
-	<string>OpenFamily uses motion &amp; fitness to detect when you're driving, biking, or walking.</string>
+	<string>OpenHaven uses motion &amp; fitness to detect when you're driving, biking, or walking.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>OpenFamily lets you choose a profile photo from your photo library.</string>
+	<string>OpenHaven lets you choose a profile photo from your photo library.</string>
 	<!-- Face ID is used only when the user enables biometric app unlock. -->
 	<key>NSFaceIDUsageDescription</key>
-	<string>OpenFamily uses Face ID to unlock your private family location map.</string>
+	<string>OpenHaven uses Face ID to unlock your private family location map.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

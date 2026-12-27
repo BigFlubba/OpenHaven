@@ -1,4 +1,4 @@
-package app.openfamily
+package app.openhaven
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

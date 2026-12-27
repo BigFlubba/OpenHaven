@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/wheresfrank/openfamily/backend/internal/config"
-	"github.com/wheresfrank/openfamily/backend/internal/sms"
+	"github.com/bigflubba/openhaven/backend/internal/config"
+	"github.com/bigflubba/openhaven/backend/internal/sms"
 )
 
 func TestGetConfigDefaults(t *testing.T) {

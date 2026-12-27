@@ -16,7 +16,7 @@ import 'services/token_storage.dart';
 import 'theme/app_theme.dart';
 import 'widgets/biometric_app_lock.dart';
 import 'widgets/dot_grid.dart';
-import 'widgets/openfamily_brand.dart';
+import 'widgets/openhaven_brand.dart';
 
 /// Global navigator key so non-widget code (e.g. [ApiClient]) can navigate on
 /// session expiry.
@@ -28,18 +28,18 @@ Future<void> main() async {
   // UnifiedPush/APNs token arriving at launch is not dropped.
   PushService.initialize();
   await ThemePreferenceService.load();
-  runApp(const OpenFamilyApp());
+  runApp(const OpenHavenApp());
 }
 
-/// Root widget for the OpenFamily app.
-class OpenFamilyApp extends StatefulWidget {
-  const OpenFamilyApp({super.key});
+/// Root widget for the OpenHaven app.
+class OpenHavenApp extends StatefulWidget {
+  const OpenHavenApp({super.key});
 
   @override
-  State<OpenFamilyApp> createState() => _OpenFamilyAppState();
+  State<OpenHavenApp> createState() => _OpenHavenAppState();
 }
 
-class _OpenFamilyAppState extends State<OpenFamilyApp> {
+class _OpenHavenAppState extends State<OpenHavenApp> {
   @override
   void initState() {
     super.initState();
@@ -79,7 +79,7 @@ class _OpenFamilyAppState extends State<OpenFamilyApp> {
       valueListenable: ThemePreferenceService.preference,
       builder: (context, preference, _) {
         return MaterialApp(
-          title: 'OpenFamily',
+          title: 'OpenHaven',
           debugShowCheckedModeBanner: false,
           navigatorKey: navigatorKey,
           theme: buildLightTheme(),
@@ -195,10 +195,10 @@ class _SplashScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const OpenFamilyMark(size: 104),
+              const OpenHavenMark(size: 104),
               const SizedBox(height: 16),
               Text(
-                'OpenFamily',
+                'OpenHaven',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.5,

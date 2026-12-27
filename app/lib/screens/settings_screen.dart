@@ -21,11 +21,11 @@ import 'privacy_policy_screen.dart';
 /// Build-time device-preview override. The device-frame preview is served by
 /// the web engine but exists to rehearse mobile builds we cannot run (e.g.
 /// iOS without a Mac); build it with
-/// `--dart-define=OPENFAMILY_PLATFORM_OVERRIDE=ios` (or `android`) so
+/// `--dart-define=OPENHAVEN_PLATFORM_OVERRIDE=ios` (or `android`) so
 /// platform-copy reads as that platform. Empty by default, so platform
 /// builds and genuine web builds are unaffected.
 const String kPreviewPlatformOverride = String.fromEnvironment(
-  'OPENFAMILY_PLATFORM_OVERRIDE',
+  'OPENHAVEN_PLATFORM_OVERRIDE',
 );
 
 /// One-line push-notification guidance for the Settings screen.
@@ -45,7 +45,7 @@ String pushNotificationsSubtitle({
   // though the rendering engine is the web.
   if (previewPlatform == 'android') {
     return 'Android needs the ntfy app (UnifiedPush) so alerts arrive when '
-        'OpenFamily is closed. Off unregisters this device.';
+        'OpenHaven is closed. Off unregisters this device.';
   }
   if (previewPlatform == 'ios') {
     return 'Delivered through your server via APNs. Off unregisters this '
@@ -58,7 +58,7 @@ String pushNotificationsSubtitle({
   switch (platform ?? defaultTargetPlatform) {
     case TargetPlatform.android:
       return 'Android needs the ntfy app (UnifiedPush) so alerts arrive when '
-          'OpenFamily is closed. Off unregisters this device.';
+          'OpenHaven is closed. Off unregisters this device.';
     case TargetPlatform.iOS:
       return 'Delivered through your server via APNs. Off unregisters this '
           'device.';
@@ -516,7 +516,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               title: const Text('Background updates'),
               subtitle: const Text(
-                'Let OpenFamily run freely so your location stays fresh '
+                'Let OpenHaven run freely so your location stays fresh '
                 'when the app is closed.',
               ),
               trailing:
@@ -545,7 +545,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const ListTile(
             leading: Icon(Icons.info_outline, color: AppColors.purple),
-            title: Text('OpenFamily'),
+            title: Text('OpenHaven'),
             subtitle: Text('Version 0.1.0'),
           ),
           const Divider(height: 1),

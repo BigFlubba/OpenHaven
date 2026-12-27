@@ -5,13 +5,13 @@ import '../services/secure_url.dart';
 import '../services/server_config.dart';
 import '../services/tile_config.dart';
 import '../theme/app_theme.dart';
-import '../widgets/openfamily_brand.dart';
+import '../widgets/openhaven_brand.dart';
 import 'welcome_screen.dart';
 import 'privacy_policy_screen.dart';
 
 /// Server URL screen (first launch, or Settings → change server).
 ///
-/// The user enters their OpenFamily server URL, we ping `/healthz`, then
+/// The user enters their OpenHaven server URL, we ping `/healthz`, then
 /// persist it for API + WebSocket calls.
 class ServerConfigScreen extends StatefulWidget {
   const ServerConfigScreen({super.key, this.allowCancel = false});
@@ -94,10 +94,10 @@ class _ServerConfigScreenState extends State<ServerConfigScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Spacer(),
-              const Center(child: OpenFamilyMark(size: 88)),
+              const Center(child: OpenHavenMark(size: 88)),
               const SizedBox(height: 20),
               Text(
-                'OpenFamily',
+                'OpenHaven',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                       fontWeight: FontWeight.w800,
@@ -106,7 +106,7 @@ class _ServerConfigScreenState extends State<ServerConfigScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Requires a self-hosted OpenFamily server with HTTPS.\n'
+                'Requires a self-hosted OpenHaven server with HTTPS.\n'
                 'Ask your family administrator for its secure address.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 16, color: AppColors.textMuted),
@@ -116,7 +116,7 @@ class _ServerConfigScreenState extends State<ServerConfigScreen> {
                 controller: _controller,
                 decoration: InputDecoration(
                   labelText: 'Server URL',
-                  hintText: 'https://openfamily.example.com',
+                  hintText: 'https://openhaven.example.com',
                   prefixIcon: const Icon(Icons.dns_outlined),
                   errorText: _error,
                   border: const OutlineInputBorder(),

@@ -1,4 +1,4 @@
-// Command server runs the OpenFamily API.
+// Command server runs the OpenHaven API.
 package main
 
 import (
@@ -15,15 +15,15 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
-	"github.com/wheresfrank/openfamily/backend/internal/auth"
-	"github.com/wheresfrank/openfamily/backend/internal/config"
-	"github.com/wheresfrank/openfamily/backend/internal/db"
-	handlers "github.com/wheresfrank/openfamily/backend/internal/handlers"
-	mid "github.com/wheresfrank/openfamily/backend/internal/middleware"
-	"github.com/wheresfrank/openfamily/backend/internal/push"
-	"github.com/wheresfrank/openfamily/backend/internal/serverupdate"
-	"github.com/wheresfrank/openfamily/backend/internal/sms"
-	web "github.com/wheresfrank/openfamily/backend/web"
+	"github.com/bigflubba/openhaven/backend/internal/auth"
+	"github.com/bigflubba/openhaven/backend/internal/config"
+	"github.com/bigflubba/openhaven/backend/internal/db"
+	handlers "github.com/bigflubba/openhaven/backend/internal/handlers"
+	mid "github.com/bigflubba/openhaven/backend/internal/middleware"
+	"github.com/bigflubba/openhaven/backend/internal/push"
+	"github.com/bigflubba/openhaven/backend/internal/serverupdate"
+	"github.com/bigflubba/openhaven/backend/internal/sms"
+	web "github.com/bigflubba/openhaven/backend/web"
 )
 
 func main() {

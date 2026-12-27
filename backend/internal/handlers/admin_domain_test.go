@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/wheresfrank/openfamily/backend/internal/auth"
-	"github.com/wheresfrank/openfamily/backend/internal/middleware"
+	"github.com/bigflubba/openhaven/backend/internal/auth"
+	"github.com/bigflubba/openhaven/backend/internal/middleware"
 )
 
 func TestAdminGetDomainStatusUnauthenticated(t *testing.T) {
@@ -60,18 +60,18 @@ func TestAdminGetDomainStatusLocalOnly(t *testing.T) {
 
 func TestAdminGetDomainStatusCustomDomainOK(t *testing.T) {
 	srv := &Server{
-		SiteAddress:   "openfamily.example.com",
-		PublicBaseURL: "https://openfamily.example.com",
+		SiteAddress:   "openhaven.example.com",
+		PublicBaseURL: "https://openhaven.example.com",
 	}
 	dnsLookupHost = func(_ context.Context, host string) ([]string, error) {
-		if host != "openfamily.example.com" {
+		if host != "openhaven.example.com" {
 			t.Errorf("host=%q", host)
 		}
 		return []string{"203.0.113.7"}, nil
 	}
 	t.Cleanup(func() { dnsLookupHost = defaultDNSLookupHost })
 	httpsProbe = func(_ context.Context, rawURL string) (int, error) {
-		if rawURL != "https://openfamily.example.com/healthz" {
+		if rawURL != "https://openhaven.example.com/healthz" {
 			t.Errorf("url=%q", rawURL)
 		}
 		return http.StatusOK, nil
@@ -90,7 +90,7 @@ func TestAdminGetDomainStatusCustomDomainOK(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if !got.CustomDomain || got.Hostname != "openfamily.example.com" {
+	if !got.CustomDomain || got.Hostname != "openhaven.example.com" {
 		t.Fatalf("expected custom domain, got %+v", got)
 	}
 	if got.DNS.Status != domainCheckOK || len(got.DNS.Addresses) != 1 {
@@ -104,7 +104,7 @@ func TestAdminGetDomainStatusCustomDomainOK(t *testing.T) {
 func TestAdminGetDomainStatusFallsBackToPublicBaseURL(t *testing.T) {
 	srv := &Server{
 		SiteAddress:   ":80",
-		PublicBaseURL: "https://openfamily.example.com",
+		PublicBaseURL: "https://openhaven.example.com",
 	}
 	dnsLookupHost = func(_ context.Context, host string) ([]string, error) {
 		return []string{"203.0.113.7"}, nil
@@ -127,7 +127,7 @@ func TestAdminGetDomainStatusFallsBackToPublicBaseURL(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if !got.CustomDomain || got.Hostname != "openfamily.example.com" {
+	if !got.CustomDomain || got.Hostname != "openhaven.example.com" {
 		t.Fatalf("expected fallback hostname, got %+v", got)
 	}
 	// A non-200 answer is a fail with detail, not an error swallow.
@@ -137,9 +137,9 @@ func TestAdminGetDomainStatusFallsBackToPublicBaseURL(t *testing.T) {
 }
 
 func TestAdminGetDomainStatusDNSTimeoutIsFail(t *testing.T) {
-	srv := &Server{SiteAddress: "openfamily.example.com"}
+	srv := &Server{SiteAddress: "openhaven.example.com"}
 	dnsLookupHost = func(context.Context, string) ([]string, error) {
-		return nil, errors.New("lookup openfamily.example.com: i/o timeout")
+		return nil, errors.New("lookup openhaven.example.com: i/o timeout")
 	}
 	t.Cleanup(func() { dnsLookupHost = defaultDNSLookupHost })
 	httpsProbe = func(context.Context, string) (int, error) {
@@ -171,10 +171,10 @@ func TestDomainHostname(t *testing.T) {
 		"localhost":                      "",
 		"localhost:8080":                 "",
 		"127.0.0.1":                      "",
-		"openfamily.example.com":         "openfamily.example.com",
-		"openfamily.example.com:443":     "openfamily.example.com",
-		"https://openfamily.example.com": "openfamily.example.com",
-		"OpenFamily.Example.COM.":        "openfamily.example.com",
+		"openhaven.example.com":         "openhaven.example.com",
+		"openhaven.example.com:443":     "openhaven.example.com",
+		"https://openhaven.example.com": "openhaven.example.com",
+		"OpenHaven.Example.COM.":        "openhaven.example.com",
 	}
 	for in, want := range cases {
 		if got := domainHostname(in); got != want {
@@ -184,7 +184,7 @@ func TestDomainHostname(t *testing.T) {
 }
 
 func TestHostnameFromOrigin(t *testing.T) {
-	if got := hostnameFromOrigin("https://openfamily.example.com"); got != "openfamily.example.com" {
+	if got := hostnameFromOrigin("https://openhaven.example.com"); got != "openhaven.example.com" {
 		t.Errorf("got %q", got)
 	}
 	// Plain-http or garbage origins are not public domains.

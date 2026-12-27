@@ -19,12 +19,12 @@ import (
 func TestLatestInfoPicksHighestSemverWithAPK(t *testing.T) {
 	published := time.Date(2026, time.August, 24, 22, 15, 0, 0, time.UTC)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/repos/acme/openfamily/releases/latest" {
+		if r.URL.Path == "/repos/acme/openhaven/releases/latest" {
 			t.Errorf("must not call GitHub Latest; got %s", r.URL.Path)
 			http.NotFound(w, r)
 			return
 		}
-		if r.URL.Path != "/repos/acme/openfamily/releases" {
+		if r.URL.Path != "/repos/acme/openhaven/releases" {
 			http.NotFound(w, r)
 			return
 		}
@@ -32,27 +32,27 @@ func TestLatestInfoPicksHighestSemverWithAPK(t *testing.T) {
 			{
 				TagName: "apk-45",
 				Name:    "Android APK 45",
-				Assets:  []asset{{ID: 45, Name: "openfamily-release.apk", Size: 1}},
+				Assets:  []asset{{ID: 45, Name: "openhaven-release.apk", Size: 1}},
 			},
 			{
 				TagName:     "v0.1.0",
-				Name:        "OpenFamily 0.1.0",
+				Name:        "OpenHaven 0.1.0",
 				Body:        "First public release.",
-				HTMLURL:     "https://github.com/acme/openfamily/releases/tag/v0.1.0",
+				HTMLURL:     "https://github.com/acme/openhaven/releases/tag/v0.1.0",
 				PublishedAt: published,
 				Assets: []asset{{
 					ID:   10,
-					Name: "openfamily-0.1.0.apk",
+					Name: "openhaven-0.1.0.apk",
 					Size: 19_200_000,
 				}},
 			},
 			{
 				TagName: "v0.2.0",
-				Name:    "OpenFamily 0.2.0",
-				HTMLURL: "https://github.com/acme/openfamily/releases/tag/v0.2.0",
+				Name:    "OpenHaven 0.2.0",
+				HTMLURL: "https://github.com/acme/openhaven/releases/tag/v0.2.0",
 				Assets: []asset{{
 					ID:   20,
-					Name: "openfamily-0.2.0.apk",
+					Name: "openhaven-0.2.0.apk",
 					Size: 20_000_000,
 				}},
 			},
@@ -61,14 +61,14 @@ func TestLatestInfoPicksHighestSemverWithAPK(t *testing.T) {
 	defer srv.Close()
 
 	got, err := LatestInfo(context.Background(), Options{
-		Repo:   "acme/openfamily",
+		Repo:   "acme/openhaven",
 		API:    srv.URL,
 		Client: srv.Client(),
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.TagName != "v0.2.0" || got.Name != "OpenFamily 0.2.0" || got.AssetName != "openfamily-0.2.0.apk" {
+	if got.TagName != "v0.2.0" || got.Name != "OpenHaven 0.2.0" || got.AssetName != "openhaven-0.2.0.apk" {
 		t.Fatalf("unexpected release info: %+v", got)
 	}
 	if got.AssetSize != 20_000_000 {
@@ -80,26 +80,26 @@ func TestLatestInfoIgnoresGitHubLatestAPKTag(t *testing.T) {
 	published := time.Date(2026, time.March, 1, 0, 0, 0, 0, time.UTC)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/repos/acme/openfamily/releases/latest":
+		case "/repos/acme/openhaven/releases/latest":
 			// What GitHub Latest currently resolves to when CI set make_latest.
 			_ = json.NewEncoder(w).Encode(release{
 				TagName: "apk-45",
 				Name:    "Android APK 45",
-				Assets:  []asset{{ID: 45, Name: "openfamily-release.apk", Size: 54_000_000}},
+				Assets:  []asset{{ID: 45, Name: "openhaven-release.apk", Size: 54_000_000}},
 			})
-		case "/repos/acme/openfamily/releases":
+		case "/repos/acme/openhaven/releases":
 			_ = json.NewEncoder(w).Encode([]release{
 				{
 					TagName: "apk-45",
 					Name:    "Android APK 45",
-					Assets:  []asset{{ID: 45, Name: "openfamily-release.apk", Size: 54_000_000}},
+					Assets:  []asset{{ID: 45, Name: "openhaven-release.apk", Size: 54_000_000}},
 				},
 				{
 					TagName:     "v0.1.0",
-					Name:        "OpenFamily 0.1.0",
-					HTMLURL:     "https://github.com/acme/openfamily/releases/tag/v0.1.0",
+					Name:        "OpenHaven 0.1.0",
+					HTMLURL:     "https://github.com/acme/openhaven/releases/tag/v0.1.0",
 					PublishedAt: published,
-					Assets:      []asset{{ID: 1, Name: "openfamily-release.apk", Size: 18_000_000}},
+					Assets:      []asset{{ID: 1, Name: "openhaven-release.apk", Size: 18_000_000}},
 				},
 			})
 		default:
@@ -109,7 +109,7 @@ func TestLatestInfoIgnoresGitHubLatestAPKTag(t *testing.T) {
 	defer srv.Close()
 
 	got, err := LatestInfo(context.Background(), Options{
-		Repo:   "acme/openfamily",
+		Repo:   "acme/openhaven",
 		API:    srv.URL,
 		Client: srv.Client(),
 	})
@@ -123,14 +123,14 @@ func TestLatestInfoIgnoresGitHubLatestAPKTag(t *testing.T) {
 
 func TestLatestInfoMissingSemverAPK(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/repos/acme/openfamily/releases" {
+		if r.URL.Path != "/repos/acme/openhaven/releases" {
 			http.NotFound(w, r)
 			return
 		}
 		_ = json.NewEncoder(w).Encode([]release{
 			{
 				TagName: "apk-45",
-				Assets:  []asset{{ID: 45, Name: "openfamily-release.apk"}},
+				Assets:  []asset{{ID: 45, Name: "openhaven-release.apk"}},
 			},
 			{
 				TagName: "v0.1.0",
@@ -142,7 +142,7 @@ func TestLatestInfoMissingSemverAPK(t *testing.T) {
 	defer srv.Close()
 
 	_, err := LatestInfo(context.Background(), Options{
-		Repo:   "acme/openfamily",
+		Repo:   "acme/openhaven",
 		API:    srv.URL,
 		Client: srv.Client(),
 	})
@@ -153,7 +153,7 @@ func TestLatestInfoMissingSemverAPK(t *testing.T) {
 
 func TestLatestInfoSkipsPrereleaseWhenStableExists(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/repos/acme/openfamily/releases" {
+		if r.URL.Path != "/repos/acme/openhaven/releases" {
 			http.NotFound(w, r)
 			return
 		}
@@ -162,25 +162,25 @@ func TestLatestInfoSkipsPrereleaseWhenStableExists(t *testing.T) {
 				TagName:    "v0.2.0-rc.1",
 				Name:       "RC",
 				Prerelease: true,
-				Assets:     []asset{{ID: 2, Name: "openfamily-0.2.0-rc.1.apk"}},
+				Assets:     []asset{{ID: 2, Name: "openhaven-0.2.0-rc.1.apk"}},
 			},
 			{
 				TagName:    "v1.0.0",
 				Name:       "flagged prerelease",
 				Prerelease: true,
-				Assets:     []asset{{ID: 3, Name: "openfamily-1.0.0.apk"}},
+				Assets:     []asset{{ID: 3, Name: "openhaven-1.0.0.apk"}},
 			},
 			{
 				TagName: "v0.1.0",
 				Name:    "stable",
-				Assets:  []asset{{ID: 1, Name: "openfamily-0.1.0.apk"}},
+				Assets:  []asset{{ID: 1, Name: "openhaven-0.1.0.apk"}},
 			},
 		})
 	}))
 	defer srv.Close()
 
 	got, err := LatestInfo(context.Background(), Options{
-		Repo:   "acme/openfamily",
+		Repo:   "acme/openhaven",
 		API:    srv.URL,
 		Client: srv.Client(),
 	})
@@ -194,19 +194,19 @@ func TestLatestInfoSkipsPrereleaseWhenStableExists(t *testing.T) {
 
 func TestLatestInfoPaginatesReleases(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/repos/acme/openfamily/releases" {
+		if r.URL.Path != "/repos/acme/openhaven/releases" {
 			http.NotFound(w, r)
 			return
 		}
 		switch r.URL.Query().Get("page") {
 		case "", "1":
-			w.Header().Set("Link", `<http://`+r.Host+`/repos/acme/openfamily/releases?page=2>; rel="next"`)
+			w.Header().Set("Link", `<http://`+r.Host+`/repos/acme/openhaven/releases?page=2>; rel="next"`)
 			_ = json.NewEncoder(w).Encode([]release{
-				{TagName: "apk-45", Assets: []asset{{ID: 45, Name: "openfamily-release.apk"}}},
+				{TagName: "apk-45", Assets: []asset{{ID: 45, Name: "openhaven-release.apk"}}},
 			})
 		case "2":
 			_ = json.NewEncoder(w).Encode([]release{
-				{TagName: "v0.1.0", Name: "from page 2", Assets: []asset{{ID: 1, Name: "openfamily-0.1.0.apk", Size: 3}}},
+				{TagName: "v0.1.0", Name: "from page 2", Assets: []asset{{ID: 1, Name: "openhaven-0.1.0.apk", Size: 3}}},
 			})
 		default:
 			http.NotFound(w, r)
@@ -215,7 +215,7 @@ func TestLatestInfoPaginatesReleases(t *testing.T) {
 	defer srv.Close()
 
 	got, err := LatestInfo(context.Background(), Options{
-		Repo:   "acme/openfamily",
+		Repo:   "acme/openhaven",
 		API:    srv.URL,
 		Client: srv.Client(),
 	})
@@ -236,16 +236,16 @@ func TestSyncDownloadsAndCaches(t *testing.T) {
 			t.Errorf("missing bearer token: %q", got)
 		}
 		switch {
-		case r.URL.Path == "/repos/acme/openfamily/releases/latest":
+		case r.URL.Path == "/repos/acme/openhaven/releases/latest":
 			t.Errorf("must not call GitHub Latest")
 			http.NotFound(w, r)
-		case r.URL.Path == "/repos/acme/openfamily/releases":
+		case r.URL.Path == "/repos/acme/openhaven/releases":
 			w.Header().Set("Content-Type", "application/json")
 			_ = json.NewEncoder(w).Encode([]release{{
 				TagName: "v0.1.0",
 				Assets: []asset{{
 					ID:   42,
-					Name: "openfamily-release.apk",
+					Name: "openhaven-release.apk",
 					URL:  "http://" + r.Host + "/assets/42",
 					Size: 4,
 				}},
@@ -261,7 +261,7 @@ func TestSyncDownloadsAndCaches(t *testing.T) {
 	defer srv.Close()
 
 	opts := Options{
-		Repo:    "acme/openfamily",
+		Repo:    "acme/openhaven",
 		Token:   "test-token",
 		DestDir: dir,
 		API:     srv.URL,
@@ -309,7 +309,7 @@ func TestSyncRedownloadsWhenAssetChanges(t *testing.T) {
 				TagName: "v0.1.0",
 				Assets: []asset{{
 					ID:   id,
-					Name: "openfamily-release.apk",
+					Name: "openhaven-release.apk",
 					URL:  "http://" + r.Host + "/assets/" + strconv.FormatInt(id, 10),
 				}},
 			}})
@@ -438,7 +438,7 @@ func TestParseSemverTag(t *testing.T) {
 func TestPickAPKAsset(t *testing.T) {
 	got, err := pickAPKAsset([]asset{
 		{Name: "notes.txt", ID: 1},
-		{Name: "openfamily-release.apk", ID: 2},
+		{Name: "openhaven-release.apk", ID: 2},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -453,7 +453,7 @@ func TestPickAPKAsset(t *testing.T) {
 
 func TestParseRepo(t *testing.T) {
 	owner, name, err := parseRepo("  wheresfrank/openfamily ")
-	if err != nil || owner != "wheresfrank" || name != "openfamily" {
+	if err != nil || owner != "wheresfrank" || name != "openhaven" {
 		t.Fatalf("parseRepo = %s/%s (%v)", owner, name, err)
 	}
 	if _, _, err := parseRepo("nopath"); err == nil {

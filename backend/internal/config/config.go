@@ -12,7 +12,7 @@ import (
 
 // Insecure defaults that must never be used in production.
 const (
-	defaultDatabaseURL = "postgres://openfamily:openfamily@localhost:5432/openfamily?sslmode=disable"
+	defaultDatabaseURL = "postgres://openhaven:openhaven@localhost:5432/openhaven?sslmode=disable"
 	insecureJWTSecret  = "change-me-in-production"
 
 	// DefaultTileURL is the public OSM raster template. Operators override
@@ -158,7 +158,7 @@ type Config struct {
 	PublicBaseURL string
 
 	// SiteAddress is the public address Caddy serves (config: SITE_ADDRESS,
-	// e.g. "openfamily.example.com" or ":80" for local HTTP-only dev). It is
+	// e.g. "openhaven.example.com" or ":80" for local HTTP-only dev). It is
 	// passed through to the api service so the admin panel can show domain
 	// status; empty means "not configured".
 	SiteAddress string
@@ -166,7 +166,7 @@ type Config struct {
 
 // buildVersion is overridden at build time with:
 //
-//	-ldflags "-X github.com/wheresfrank/openfamily/backend/internal/config.buildVersion=$(git rev-parse --short HEAD)"
+//	-ldflags "-X github.com/bigflubba/openhaven/backend/internal/config.buildVersion=$(git rev-parse --short HEAD)"
 var buildVersion = "dev"
 
 // BuildVersion returns the git ref embedded at build time ("dev" by default).

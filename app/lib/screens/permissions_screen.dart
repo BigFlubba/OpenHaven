@@ -73,7 +73,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
           permission: OnboardingPermission.location,
           icon: Icons.location_on,
           title: 'Location access',
-          why: 'OpenFamily collects and sends your precise location to your '
+          why: 'OpenHaven collects and sends your precise location to your '
               'configured server to enable family location sharing, location '
               'history, and arrival and departure alerts, even when the app '
               'is closed or not in use. Your family members and server '

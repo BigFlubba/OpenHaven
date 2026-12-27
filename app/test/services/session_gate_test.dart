@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openfamily/services/session_gate.dart';
+import 'package:openhaven/services/session_gate.dart';
 
 void main() {
   final DateTime now = DateTime.utc(2026, 8, 26, 12);

@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/wheresfrank/openfamily/backend/internal/auth"
+	"github.com/bigflubba/openhaven/backend/internal/auth"
 )
 
 // DeviceKeyHeader carries the per-device ingest credential as

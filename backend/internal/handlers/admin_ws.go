@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	"github.com/wheresfrank/openfamily/backend/internal/auth"
-	"github.com/wheresfrank/openfamily/backend/internal/models"
+	"github.com/bigflubba/openhaven/backend/internal/auth"
+	"github.com/bigflubba/openhaven/backend/internal/models"
 )
 
 // adminWsMember is a family member in the platform-admin members snapshot,

@@ -1,5 +1,5 @@
 // Command updater is a tiny sidecar service that applies server updates on
-// behalf of the OpenFamily API.
+// behalf of the OpenHaven API.
 //
 // The API container cannot update itself: it has no git checkout of the repo
 // and no access to the Docker daemon. This service runs in the same compose
@@ -47,7 +47,7 @@ const (
 	logTailBytes         = 64 * 1024 // /log returns at most the last 64KB
 	commandTimeout       = 30 * time.Minute
 	updaterService       = "updater"
-	selfInstallContainer = "openfamily-updater-selfinstall"
+	selfInstallContainer = "openhaven-updater-selfinstall"
 )
 
 type jobStatus string

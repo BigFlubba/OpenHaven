@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/wheresfrank/openfamily/backend/internal/middleware"
+	"github.com/bigflubba/openhaven/backend/internal/middleware"
 )
 
 // Domain status is a read-only mirror of how the server is addressed plus two
@@ -33,7 +33,7 @@ type domainCheck struct {
 }
 
 type domainStatusResponse struct {
-	// SiteAddress is the raw SITE_ADDRESS value ("openfamily.example.com",
+	// SiteAddress is the raw SITE_ADDRESS value ("openhaven.example.com",
 	// ":80", "localhost", ...). Empty when not passed through to the api
 	// service (e.g. deployments without Compose).
 	SiteAddress string `json:"site_address"`

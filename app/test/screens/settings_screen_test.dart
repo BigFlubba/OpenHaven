@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openfamily/screens/settings_screen.dart';
+import 'package:openhaven/screens/settings_screen.dart';
 
 void main() {
   group('pushNotificationsSubtitle', () {

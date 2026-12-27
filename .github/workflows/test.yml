@@ -87,7 +87,7 @@ jobs:
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" build/ios/iphonesimulator/Runner.app
-          xcrun simctl launch "$udid" app.openfamily
+          xcrun simctl launch "$udid" app.openhaven
       - name: RunnerTests (xcodebuild)
         run: |
           udid=$(xcrun simctl list devices available \

@@ -236,7 +236,7 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
                   children: [
                     TileLayer(
                       urlTemplate: kTileUrl,
-                      userAgentPackageName: 'app.openfamily',
+                      userAgentPackageName: 'app.openhaven',
                     ),
                     // The geofence radius, drawn live around the pin.
                     CircleLayer(
