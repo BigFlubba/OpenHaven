@@ -22,9 +22,9 @@
 > [!IMPORTANT]
 > 🚧 **Work in progress — rebrand and extension in flight**
 >
-> **OpenHaven** is a fork of [OpenFamily](https://github.com/wheresfrank/openfamily) (AGPL-3.0, by wheresfrank), being rebranded and extended. The transition will take time: the core (Go API + Flutter app + Docker stack) stays as-is for now, while branding, site, and artwork are being migrated, and new capabilities are being built on top — starting with per-person visibility control ("who sees what") and permission templates.
+> **OpenHaven** is a fork of [OpenFamily](https://github.com/wheresfrank/openfamily) (AGPL-3.0, by wheresfrank), being rebranded and extended. The transition will take time: the core (Go API + Flutter app + Docker stack) stays as-is for now; branding and artwork have been migrated, the site is still pending, and new capabilities are being built on top — starting with per-person visibility control ("who sees what") and permission templates.
 >
-> Until the transition completes, some internal identifiers, links, and artwork may still reference OpenFamily or its [openfamily.app](https://openfamily.app) site. License and copyright notices are retained per AGPL-3.0.
+> Until the transition completes, some internal identifiers and links may still reference OpenFamily or its [openfamily.app](https://openfamily.app) site. License and copyright notices are retained per AGPL-3.0.
 
 OpenHaven is an open-source alternative to commercial family locators
 (a self-hosted Life360 alternative). A Flutter app for Android and iOS talks

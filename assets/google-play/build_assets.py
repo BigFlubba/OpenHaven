@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 BRAND = ROOT.parent / 'brand' / 'openhaven'
 OUT = ROOT / 'upload'
 OUT.mkdir(exist_ok=True)
-INK, LIME, WHITE, MUTED = '#1C1E22', '#A3E635', '#F4F5F7', '#B7C2CF'
+INK, LIME, WHITE, MUTED = '#0F1623', '#F99C63', '#F4F5F7', '#B7C2CF'
 FONT = Path('/System/Library/Fonts/Supplemental')
 def font(size, bold=False):
     return ImageFont.truetype(str(FONT / ('Arial Bold.ttf' if bold else 'Arial.ttf')), size)
@@ -19,7 +19,7 @@ def canvas(w, h):
     d = ImageDraw.Draw(im)
     for x in range(12, w, 28):
         for y in range(12, h, 28):
-            d.ellipse((x, y, x+2, y+2), fill='#30343A')
+            d.ellipse((x, y, x+2, y+2), fill='#232833')
     return im
 
 icon = Image.open(BRAND / 'openhaven-app-icon.png').convert('RGBA')
