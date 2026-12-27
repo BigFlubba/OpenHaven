@@ -1,16 +1,37 @@
 name: CA trust
+
+# Regression gate for the container trust stores (the CVE-2026-111943 fix):
+# builds all four images and verifies their trust stores against public CA
+# fixtures. Heavy (four docker builds), so it only runs on the code it covers.
+
 on:
   pull_request:
+    paths:
+      - 'backend/**'
+      - 'updater/**'
+      - 'scripts/**'
+      - '.github/workflows/ca-trust.yml'
   push:
     branches: [main]
+    paths:
+      - 'backend/**'
+      - 'updater/**'
+      - 'scripts/**'
+      - '.github/workflows/ca-trust.yml'
+
 permissions:
   contents: read
+
+concurrency:
+  group: ca-trust-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   trust:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - name: Regression tests with public CA fixtures

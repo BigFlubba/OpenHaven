@@ -12,6 +12,14 @@ on:
       - 'app/**'
       - '.github/workflows/web-preview.yml'
 
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: web-preview-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   web:
     runs-on: ubuntu-latest
@@ -19,8 +27,8 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version: '3.47.0'
@@ -34,7 +42,7 @@ jobs:
         # the rendering engine is the web.
         run: flutter build web --release --base-href /app/ --dart-define=OPENHAVEN_PLATFORM_OVERRIDE=ios
       - name: Upload web build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: web-build
           path: app/build/web
