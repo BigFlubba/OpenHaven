@@ -546,7 +546,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const ListTile(
             leading: Icon(Icons.info_outline, color: AppColors.purple),
             title: Text('OpenHaven'),
-            subtitle: Text('Version 0.1.0'),
+            subtitle: Text('Version 1.0.0'),
           ),
           const Divider(height: 1),
           ListTile(
