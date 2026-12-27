@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.1](https://github.com/BigFlubba/OpenHaven/compare/v1.0.0...v1.0.1) (2026-12-27)
+
+
+### Continuous Integration
+
+* satisfy SHA-pinning policy for composite actions ([83d7f5b](https://github.com/BigFlubba/OpenHaven/commit/83d7f5bc27f805413c9d9b0708cda43fc4692c9d))
+
+
+### Chores
+
+* have release-please keep the app version in sync ([ad14841](https://github.com/BigFlubba/OpenHaven/commit/ad148410a77df7ae90f7cf21cd9fc90c1873eeaa))
+* **release:** align app version with the 1.0.0 release ([#28](https://github.com/BigFlubba/OpenHaven/issues/28)) ([50e923b](https://github.com/BigFlubba/OpenHaven/commit/50e923b94fe21b0d4cfd942feebabbd3656de8d3))
+
 ## 1.0.0 (2026-12-27)
 
 
