@@ -55,7 +55,7 @@ dependencies:
   # timers or a manual Retry tap.
   connectivity_plus: ^6.1.0
   flutter_local_notifications: ^22.3.0
-  unifiedpush: ^6.2.0
+  unifiedpush: ^6.2.1
 
 dev_dependencies:
   flutter_test:
