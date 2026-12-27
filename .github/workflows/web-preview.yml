@@ -32,7 +32,7 @@ jobs:
         with:
           channel: stable
           flutter-version: '3.47.0'
-          cache: true
+          cache: false
       - name: Add the web platform (generated on demand; not committed)
         run: flutter create --platforms=web --project-name openhaven .
       - name: Dependencies

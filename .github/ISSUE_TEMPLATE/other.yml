@@ -1,0 +1,17 @@
+name: Other
+description: For everything else (questions, setup help, general feedback)
+body:
+  - type: textarea
+    id: text
+    attributes:
+      label: How can we help?
+      description: Describe your question, feedback, or anything else.
+    validations:
+      required: true
+  - type: upload
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: If applicable, add screenshots for additional context.
+    validations:
+      required: false
