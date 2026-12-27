@@ -10,12 +10,7 @@
 <p align="center">
   <strong>A self-hosted family GPS locator.</strong> You run the server.
   Your family's location never leaves it.<br>
-  Life360-style live map, SOS, places, and history — not a calendar or shopping app.<br>
-  <a href="https://openfamily.app">openfamily.app</a>
-  ·
-  <a href="https://openfamily.app/compare/">Compare</a>
-  ·
-  <a href="https://openfamily.app/quick-start/">Quick start</a>
+  Life360-style live map, SOS, places, and history — not a calendar or shopping app.
 </p>
 
 [![Go](https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white)](https://go.dev/)
@@ -181,8 +176,6 @@ need a valid invite code.
 
 ## Compared to
 
-On-site write-up: [openfamily.app/compare](https://openfamily.app/compare/).
-
 | | OpenHaven | Life360-class apps | [OwnTracks](https://owntracks.org/) | [Traccar](https://www.traccar.org/) | [Dawarich](https://dawarich.app/) |
 |---|---|---|---|---|---|
 | Self-hosted | Yes | No | Yes | Yes | Yes |
@@ -254,9 +247,8 @@ before you invite anyone.
 5. Install [ntfy](https://ntfy.sh/) so SOS, geofence, and check-in alerts
    arrive when OpenHaven is closed.
 
-Privacy details: [PRIVACY.md](PRIVACY.md) ([on the site](https://openfamily.app/privacy/)).
-Operator hardening: [docs/self-hosting.md](docs/self-hosting.md)
-([on the site](https://openfamily.app/docs/)).
+Privacy details: [PRIVACY.md](PRIVACY.md).
+Operator hardening: [docs/self-hosting.md](docs/self-hosting.md).
 
 ## Mobile apps
 
