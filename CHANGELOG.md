@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.2](https://github.com/BigFlubba/OpenHaven/compare/v1.0.1...v1.0.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **brand:** use native-alpha emblem, remove logo specks, balance social card ([#34](https://github.com/BigFlubba/OpenHaven/issues/34)) ([5f7539b](https://github.com/BigFlubba/OpenHaven/commit/5f7539b1f9b4a5df7a6cd7ea6d04702ef505a593))
+
+
+### Chores
+
+* ignore the local Android signing backup dir (.secrets/) ([#32](https://github.com/BigFlubba/OpenHaven/issues/32)) ([3f29949](https://github.com/BigFlubba/OpenHaven/commit/3f29949f68f796390acf11ec81509ccbde9b86a7))
+
 ## [1.0.1](https://github.com/BigFlubba/OpenHaven/compare/v1.0.0...v1.0.1) (2026-12-27)
 
 
