@@ -79,25 +79,61 @@ def keep_large_components(mask_img, min_frac=0.02):
     return Image.fromarray(out)
 
 
+def denoise_alpha(alpha, min_frac=0.01, thresh=8):
+    """Zero out alpha in connected components smaller than min_frac * largest.
+
+    Unlike keep_large_components (which returns a hard 0/255 mask), this keeps
+    the soft anti-aliased edges of the surviving components and only clears
+    isolated noise specks.
+    """
+    from collections import deque
+    arr = alpha > thresh
+    visited = np.zeros(arr.shape, bool)
+    comps = []
+    while True:
+        ys, xs = np.where(arr & ~visited)
+        if len(ys) == 0:
+            break
+        seed = (int(ys[0]), int(xs[0]))
+        q = deque([seed])
+        visited[seed] = True
+        comp = []
+        while q:
+            y, x = q.popleft()
+            comp.append((y, x))
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ny, nx = y + dy, x + dx
+                if 0 <= ny < arr.shape[0] and 0 <= nx < arr.shape[1] and arr[ny, nx] and not visited[ny, nx]:
+                    visited[ny, nx] = True
+                    q.append((ny, nx))
+        comps.append(comp)
+    if not comps:
+        return alpha
+    largest = max(len(c) for c in comps)
+    out = alpha.copy()
+    for c in comps:
+        if len(c) < min_frac * largest:
+            for y, x in c:
+                out[y, x] = 0
+    return out
+
+
 def extract_emblem():
-    """House/H emblem with gradient, cut out of the concrete background."""
-    img = Image.open(SRC / "emblem-source.png").convert("RGB")
+    """House/H emblem using the source's NATIVE alpha channel.
+
+    The Gemini source (emblem-source.png) is already RGBA with clean
+    transparency — a single connected component with soft anti-aliased edges.
+    We use that alpha directly instead of re-deriving a mask from saturation,
+    which clipped soft edges and dropped low-saturation details.
+    """
+    img = Image.open(SRC / "emblem-source.png").convert("RGBA")
     a = np.asarray(img).astype(np.float32)
-    s = sat(a)
-    mask = (s > 46).astype(np.uint8) * 255
-    m = Image.fromarray(mask)
-    m = m.filter(ImageFilter.MedianFilter(5))
-    m = m.filter(ImageFilter.MaxFilter(3))   # close small gaps
-    m = m.filter(ImageFilter.MinFilter(3))
-    m = keep_large_components(m, 0.02)       # drop specks/streaks
-    m = m.filter(ImageFilter.MinFilter(3))   # erode 1px: cut gray fringe ring
-    m = m.filter(ImageFilter.GaussianBlur(1.2))  # feather edges
-    alpha = np.asarray(m)
+    alpha = denoise_alpha(a[..., 3].astype(np.uint8), 0.01)
     ys, xs = np.where(alpha > 100)
     pad = 10
     y0, y1 = max(0, ys.min() - pad), min(alpha.shape[0], ys.max() + pad + 1)
     x0, x1 = max(0, xs.min() - pad), min(alpha.shape[1], xs.max() + pad + 1)
-    out = np.dstack([a.astype(np.uint8), alpha])
+    out = np.dstack([a[..., :3].astype(np.uint8), alpha.astype(np.uint8)])
     return Image.fromarray(out, "RGBA").crop((x0, y0, x1, y1))
 
 
@@ -119,6 +155,7 @@ def extract_lockup():
     # drop specks
     am = Image.fromarray(alpha).filter(ImageFilter.MedianFilter(3))
     alpha = np.asarray(am)
+    alpha = denoise_alpha(alpha, 0.01)   # drop stray specks (e.g. below the mark)
     rgba = np.dstack([a.astype(np.uint8), alpha])
 
     # find internal gap (columns with no content) to split mark / wordmark,
@@ -261,15 +298,22 @@ def main():
     for x in range(14, 1200, 28):
         for y in range(14, 630, 28):
             d.ellipse((x, y, x + 2, y + 2), fill=(32, 38, 50))
-    lockup_small = scale_to_width(lockup, 620)
-    card.paste(lockup_small, ((1200 - lockup_small.width) // 2, 190), lockup_small)
+    # Larger lockup, vertically centered as one block with the tagline, so the
+    # card no longer carries a heavy empty band at the bottom.
+    lockup_small = scale_to_width(lockup, 800)
     try:
-        font = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 28)
+        font = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 30)
     except OSError:
         font = ImageFont.load_default()
     tagline = "Keep your family close without giving up your privacy"
     tw = d.textlength(tagline, font=font)
-    d.text(((1200 - tw) / 2, 420), tagline, font=font, fill=MUTED)
+    tb = d.textbbox((0, 0), tagline, font=font)
+    th = tb[3] - tb[1]
+    gap = 30
+    block_h = lockup_small.height + gap + th
+    y0 = (630 - block_h) // 2
+    card.paste(lockup_small, ((1200 - lockup_small.width) // 2, y0), lockup_small)
+    d.text(((1200 - tw) / 2, y0 + lockup_small.height + gap), tagline, font=font, fill=MUTED)
     save_png(card, BRAND / "openhaven-social-card.png")
 
     # --- SVGs (embed PNGs, refreshed titles/descs) ---
