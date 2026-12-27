@@ -20,6 +20,7 @@ app/android/app/.cxx/
 
 # Env / secrets
 .env
+.secrets/
 # Local deployment overrides (real hostnames, ports, topology) — never commit.
 docker-compose.override.yml
 
