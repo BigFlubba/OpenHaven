@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:local_auth/local_auth.dart' show BiometricType;
 
+import '../app_version.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../services/battery_optimization_service.dart';
@@ -546,7 +547,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const ListTile(
             leading: Icon(Icons.info_outline, color: AppColors.purple),
             title: Text('OpenHaven'),
-            subtitle: Text('Version 1.0.0'),
+            subtitle: Text('Version $kAppVersion'),
           ),
           const Divider(height: 1),
           ListTile(

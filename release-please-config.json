@@ -18,7 +18,11 @@
   ],
   "packages": {
     ".": {
-      "release-type": "simple"
+      "release-type": "simple",
+      "extra-files": [
+        {"type": "generic", "path": "app/pubspec.yaml"},
+        {"type": "generic", "path": "app/lib/app_version.dart"}
+      ]
     }
   }
 }
