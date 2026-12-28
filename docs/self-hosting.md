@@ -25,9 +25,9 @@ Pin a release instead of following `latest` (recommended for production —
 `latest` moves with every release):
 
 ```bash
-OPENHAVEN_IMAGE_TAG=1.1.0 docker compose -f docker-compose.yml \
+OPENHAVEN_IMAGE_TAG=1.1.1 docker compose -f docker-compose.yml \
   -f docker-compose.ghcr.yml pull
-OPENHAVEN_IMAGE_TAG=1.1.0 docker compose -f docker-compose.yml \
+OPENHAVEN_IMAGE_TAG=1.1.1 docker compose -f docker-compose.yml \
   -f docker-compose.ghcr.yml up -d
 ```
 

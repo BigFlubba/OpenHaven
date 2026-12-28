@@ -8,7 +8,7 @@
 #   docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d
 #
 # Pin a specific release instead of following `latest`:
-#   OPENHAVEN_IMAGE_TAG=1.0.3 docker compose -f docker-compose.yml \
+#   OPENHAVEN_IMAGE_TAG=1.1.1 docker compose -f docker-compose.yml \
 #     -f docker-compose.ghcr.yml up -d
 #
 # Run a pull-request image (tags pr-<N>-<sha> published by pr-image-publish;
