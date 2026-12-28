@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.1.0](https://github.com/BigFlubba/OpenHaven/compare/v1.0.3...v1.1.0) (2026-12-28)
+
+
+### Features
+
+* **site:** apply OpenHaven rebrand to the landing site ([#37](https://github.com/BigFlubba/OpenHaven/issues/37)) ([336d4ff](https://github.com/BigFlubba/OpenHaven/commit/336d4fff36f648359460c1bec1e87aba3d3365aa))
+
+
+### Documentation
+
+* add remote-access guide for Tailscale, NetBird, Cloudflare Tunnel ([#42](https://github.com/BigFlubba/OpenHaven/issues/42)) ([32cdcf7](https://github.com/BigFlubba/OpenHaven/commit/32cdcf7fc36fd2b9167ad6e28aca3496fe52d30d))
+* note CI path filtering ([#40](https://github.com/BigFlubba/OpenHaven/issues/40)) ([a4d26f0](https://github.com/BigFlubba/OpenHaven/commit/a4d26f00f14338daa53dff48eae2a66a0ce73ec1))
+* split build and reverse-proxy docs, simplify quick start ([#43](https://github.com/BigFlubba/OpenHaven/issues/43)) ([756d1be](https://github.com/BigFlubba/OpenHaven/commit/756d1bed8a63610b3111936ec9ba0998dc6728ce))
+
+
+### Continuous Integration
+
+* lowercase the GHCR owner in image tags ([#44](https://github.com/BigFlubba/OpenHaven/issues/44)) ([7b99bbb](https://github.com/BigFlubba/OpenHaven/commit/7b99bbb9cf2de517d8285df3b317c84169279155))
+* publish backend and updater images to GHCR ([#41](https://github.com/BigFlubba/OpenHaven/issues/41)) ([85a3d46](https://github.com/BigFlubba/OpenHaven/commit/85a3d46009034f9747791d20712142037feab8f9))
+* run test jobs only when the code they cover changes ([#39](https://github.com/BigFlubba/OpenHaven/issues/39)) ([b49a847](https://github.com/BigFlubba/OpenHaven/commit/b49a84776e5cde11cdb8eae2548ae038135a15df))
+
 ## [1.0.3](https://github.com/BigFlubba/OpenHaven/compare/v1.0.2...v1.0.3) (2026-12-28)
 
 
