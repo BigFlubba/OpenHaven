@@ -18,6 +18,10 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # The dispatch step below triggers docker-publish.yml via the REST API,
+  # which requires the actions scope on the token (403 "Resource not
+  # accessible by integration" without it — hit once live on v1.1.1).
+  actions: write
 
 concurrency:
   group: release-please-${{ github.ref }}
