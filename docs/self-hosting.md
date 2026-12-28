@@ -4,6 +4,9 @@ Production checklist for operators. The README [Quick start](../README.md#quick-
 is enough for a laptop. Use this before you invite a family onto a VPS or NAS
 that is reachable from the internet.
 
+If you'd rather not open ports or buy a domain — Tailscale, NetBird, or
+Cloudflare Tunnel — see [remote-access.md](remote-access.md).
+
 ## Before `docker compose up`
 
 1. Copy `.env.example` to `.env`. Do not commit `.env`.
