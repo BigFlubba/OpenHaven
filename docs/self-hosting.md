@@ -7,6 +7,47 @@ that is reachable from the internet.
 If you'd rather not open ports or buy a domain — Tailscale, NetBird, or
 Cloudflare Tunnel — see [remote-access.md](remote-access.md).
 
+## Install from prebuilt images
+
+Every release publishes the two repo-built images to GHCR:
+`ghcr.io/bigflubba/openhaven-api` and `ghcr.io/bigflubba/openhaven-updater`
+(tags: the release version, plus `latest`). Pulling them skips the local
+build — useful on a NAS or small VPS. Do the `.env` checklist below first,
+then:
+
+```bash
+cp .env.example .env    # edit per the checklist below
+docker compose -f docker-compose.yml -f docker-compose.ghcr.yml pull
+docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d
+```
+
+Pin a release instead of following `latest` (recommended for production —
+`latest` moves with every release):
+
+```bash
+OPENHAVEN_IMAGE_TAG=1.1.0 docker compose -f docker-compose.yml \
+  -f docker-compose.ghcr.yml pull
+OPENHAVEN_IMAGE_TAG=1.1.0 docker compose -f docker-compose.yml \
+  -f docker-compose.ghcr.yml up -d
+```
+
+### Updating a prebuilt install
+
+The admin **Update server** button runs plain `docker compose build` + `up`
+from the git checkout — it does not use the GHCR override, so after a button
+update the stack runs locally built images. To stay on pulled images, update
+manually instead (the same commands as install):
+
+```bash
+git pull --ff-only
+docker compose -f docker-compose.yml -f docker-compose.ghcr.yml pull
+docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d
+```
+
+Unreleased commits are available as per-PR dev images
+(`openhaven-api-dev` / `openhaven-updater-dev`, tag `pr-<N>-<sha>`); each PR
+gets a comment with its exact command.
+
 ## Before `docker compose up`
 
 1. Copy `.env.example` to `.env`. Do not commit `.env`.

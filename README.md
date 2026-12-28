@@ -200,8 +200,24 @@ on an IP address from the first `docker compose up`.
 ```bash
 cp .env.example .env
 # Set a strong POSTGRES_PASSWORD and JWT_SECRET
+```
+
+Then either build locally (the default path):
+
+```bash
 docker compose up -d --build
 ```
+
+…or skip the local build and run the prebuilt images from GHCR:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.ghcr.yml pull
+docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d
+```
+
+The GHCR override pulls `ghcr.io/bigflubba/openhaven-api` and
+`openhaven-updater` (default tag `latest`). Tag pinning and how updates work
+on a prebuilt install: [docs/self-hosting.md](docs/self-hosting.md#install-from-prebuilt-images).
 
 Existing deployments should retain their current `DATABASE_URL`,
 `POSTGRES_USER`, and `POSTGRES_DB` values during the upgrade. The OpenHaven
@@ -435,6 +451,10 @@ Notes:
   press the button again.
 - Without the sidecar enabled you can always update manually:
   `git checkout main && git pull --ff-only origin main && docker compose up -d --build`.
+- Running from the prebuilt GHCR images (the `docker-compose.ghcr.yml`
+  override)? The button rebuilds from source and does not use the override;
+  see [docs/self-hosting.md](docs/self-hosting.md#install-from-prebuilt-images)
+  for the manual pull-based update flow.
 
 ## Self-hosting map tiles
 
