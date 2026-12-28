@@ -1,0 +1,113 @@
+name: Publish Docker images
+
+# Build and publish the two repo-built images (api + updater) to GHCR so
+# self-hosters can pull prebuilt images instead of building locally.
+#
+# Triggers:
+#   - release: published — release-please cuts the releases; the release tag
+#     becomes the image tag with the leading "v" stripped, plus `latest`.
+#   - workflow_dispatch — optional `tag` input; defaults to dev-<short-sha>.
+#
+# NOTE: this workflow only fires on release/dispatch events, so it never runs
+# on pull requests — a PR that changes it will show no result here by design.
+# After merging, verify by dispatching it manually.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: >-
+          Image tag to publish. Defaults to dev-<short commit sha>.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: docker-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and publish images
+    runs-on: ubuntu-latest
+    steps:
+      # Full checkout is not needed; the backend Dockerfile only reads .git
+      # as a GIT_COMMIT fallback, and we always pass GIT_COMMIT explicitly.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Compute image tags
+        id: tags
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -eu
+          if [ "$EVENT_NAME" = "release" ]; then
+            version="${RELEASE_TAG#v}"
+            {
+              echo "api_tags<<EOFTAGS"
+              printf '%s\n' "ghcr.io/${OWNER}/openhaven-api:${version}" "ghcr.io/${OWNER}/openhaven-api:latest"
+              echo "EOFTAGS"
+              echo "updater_tags<<EOFTAGS"
+              printf '%s\n' "ghcr.io/${OWNER}/openhaven-updater:${version}" "ghcr.io/${OWNER}/openhaven-updater:latest"
+              echo "EOFTAGS"
+            } >> "$GITHUB_OUTPUT"
+          else
+            tag="${INPUT_TAG:-dev-$(git rev-parse --short HEAD)}"
+            {
+              echo "api_tags<<EOFTAGS"
+              printf '%s\n' "ghcr.io/${OWNER}/openhaven-api:${tag}"
+              echo "EOFTAGS"
+              echo "updater_tags<<EOFTAGS"
+              printf '%s\n' "ghcr.io/${OWNER}/openhaven-updater:${tag}"
+              echo "EOFTAGS"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The backend image embeds the admin panel (web/dist) and resolves its
+      # version stamp from GIT_COMMIT; pass the exact commit so the published
+      # image never reports a misleading "dev" version.
+      - name: Build and publish API image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: backend/Dockerfile
+          build-args: |
+            GIT_COMMIT=${{ github.sha }}
+          tags: ${{ steps.tags.outputs.api_tags }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=openhaven
+          cache-to: type=gha,mode=max,scope=openhaven
+          push: true
+
+      - name: Build and publish updater image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: updater
+          file: updater/Dockerfile
+          tags: ${{ steps.tags.outputs.updater_tags }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=openhaven
+          cache-to: type=gha,mode=max,scope=openhaven
+          push: true

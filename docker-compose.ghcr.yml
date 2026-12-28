@@ -1,0 +1,20 @@
+# Optional override that runs the OpenHaven stack from the prebuilt GHCR
+# images published by .github/workflows/docker-publish.yml instead of
+# building the api and updater images locally.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.ghcr.yml pull
+#   docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d
+#
+# Pin a specific release instead of following `latest`:
+#   OPENHAVEN_IMAGE_TAG=1.0.3 docker compose -f docker-compose.yml \
+#     -f docker-compose.ghcr.yml up -d
+#
+# All other services (caddy, postgres, ntfy) and every volume/env setting are
+# inherited from docker-compose.yml; only the two repo-built images change.
+
+services:
+  api:
+    image: ghcr.io/bigflubba/openhaven-api:${OPENHAVEN_IMAGE_TAG:-latest}
+  updater:
+    image: ghcr.io/bigflubba/openhaven-updater:${OPENHAVEN_IMAGE_TAG:-latest}
