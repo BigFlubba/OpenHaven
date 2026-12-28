@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.3](https://github.com/BigFlubba/OpenHaven/compare/v1.1.2...v1.1.3) (2026-12-28)
+
+
+### Documentation
+
+* note that release images publish automatically ([#54](https://github.com/BigFlubba/OpenHaven/issues/54)) ([5830b78](https://github.com/BigFlubba/OpenHaven/commit/5830b782f9a7a12083fc61c2f5e507023cd9274a))
+
+
+### Continuous Integration
+
+* send dispatch inputs as JSON (gh api -f flattens them to 422) ([#52](https://github.com/BigFlubba/OpenHaven/issues/52)) ([a529cab](https://github.com/BigFlubba/OpenHaven/commit/a529cabd8af40e4d058764885c4a610baf2d0acf))
+
 ## [1.1.2](https://github.com/BigFlubba/OpenHaven/compare/v1.1.1...v1.1.2) (2026-12-28)
 
 
