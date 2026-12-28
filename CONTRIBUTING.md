@@ -25,11 +25,20 @@ Direct pushes to `main` are disabled by branch protection.
   full-length commit SHA (the repo requires this); Dependabot keeps them
   current.
 - **Dependency updates** arrive as Dependabot PRs (see `.github/dependabot.yml`).
-- **Releases are automated.** [release-please](https://github.com/googleapis/release-please)
-  watches `main`: conventional commits accumulate into a `chore: release X.Y.Z`
-  PR that updates `.release-please-manifest.json` and `CHANGELOG.md`; merging
-  it cuts the `v*` GitHub Release. Do not hand-tag releases. Tester APKs
-  (`apk-*` tags) are published independently by `apk.yml`.
+- **Releases are batched and cut manually.** [release-please](https://github.com/googleapis/release-please)
+  watches `main` and accumulates conventional commits into a single
+  `chore: release X.Y.Z` PR that updates `.release-please-manifest.json` and
+  `CHANGELOG.md`. Only `feat`/`fix`/`perf`/`revert`/`refactor` commits trigger a
+  release — `ci`/`chore`/`docs`/`style`/`test`/`build` are `hidden` in
+  `release-please-config.json`, so they ride along without opening a release of
+  their own. The PR batches everything until it is merged; merging cuts the `v*`
+  GitHub Release and publishes the Docker images automatically. Do not hand-tag
+  releases. Tester APKs (`apk-*` tags) are published independently by `apk.yml`.
+- **Release Train is a reminder, not an auto-merger.**
+  `.github/workflows/release-train.yml` runs weekly (Mondays 14:00 UTC, plus
+  manual dispatch) and posts a status comment on the open release PR (ready /
+  checks running / failing). It never merges — you merge the release PR when you
+  want the fuller cut.
 
 Please:
 
