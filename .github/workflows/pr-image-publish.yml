@@ -89,9 +89,12 @@ jobs:
           OWNER: ${{ github.repository_owner }}
         run: |
           set -eu
+          # GHCR requires lowercase repository names; github.repository_owner
+          # can be mixed case ("BigFlubba").
+          owner="${OWNER,,}"
           docker load -i image.tar
-          api_tag="ghcr.io/${OWNER}/openhaven-api-dev:pr-${{ steps.meta.outputs.pr }}-${{ steps.meta.outputs.sha }}"
-          updater_tag="ghcr.io/${OWNER}/openhaven-updater-dev:pr-${{ steps.meta.outputs.pr }}-${{ steps.meta.outputs.sha }}"
+          api_tag="ghcr.io/${owner}/openhaven-api-dev:pr-${{ steps.meta.outputs.pr }}-${{ steps.meta.outputs.sha }}"
+          updater_tag="ghcr.io/${owner}/openhaven-updater-dev:pr-${{ steps.meta.outputs.pr }}-${{ steps.meta.outputs.sha }}"
           docker tag "openhaven-api-pr:${{ steps.meta.outputs.pr }}" "$api_tag"
           docker tag "openhaven-updater-pr:${{ steps.meta.outputs.pr }}" "$updater_tag"
           docker push "$api_tag"

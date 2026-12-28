@@ -51,24 +51,27 @@ jobs:
           OWNER: ${{ github.repository_owner }}
         run: |
           set -eu
+          # GHCR requires lowercase repository names; github.repository_owner
+          # can be mixed case ("BigFlubba").
+          owner="${OWNER,,}"
           if [ "$EVENT_NAME" = "release" ]; then
             version="${RELEASE_TAG#v}"
             {
               echo "api_tags<<EOFTAGS"
-              printf '%s\n' "ghcr.io/${OWNER}/openhaven-api:${version}" "ghcr.io/${OWNER}/openhaven-api:latest"
+              printf '%s\n' "ghcr.io/${owner}/openhaven-api:${version}" "ghcr.io/${owner}/openhaven-api:latest"
               echo "EOFTAGS"
               echo "updater_tags<<EOFTAGS"
-              printf '%s\n' "ghcr.io/${OWNER}/openhaven-updater:${version}" "ghcr.io/${OWNER}/openhaven-updater:latest"
+              printf '%s\n' "ghcr.io/${owner}/openhaven-updater:${version}" "ghcr.io/${owner}/openhaven-updater:latest"
               echo "EOFTAGS"
             } >> "$GITHUB_OUTPUT"
           else
             tag="${INPUT_TAG:-dev-$(git rev-parse --short HEAD)}"
             {
               echo "api_tags<<EOFTAGS"
-              printf '%s\n' "ghcr.io/${OWNER}/openhaven-api:${tag}"
+              printf '%s\n' "ghcr.io/${owner}/openhaven-api:${tag}"
               echo "EOFTAGS"
               echo "updater_tags<<EOFTAGS"
-              printf '%s\n' "ghcr.io/${OWNER}/openhaven-updater:${tag}"
+              printf '%s\n' "ghcr.io/${owner}/openhaven-updater:${tag}"
               echo "EOFTAGS"
             } >> "$GITHUB_OUTPUT"
           fi
