@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.0.3](https://github.com/BigFlubba/OpenHaven/compare/v1.0.2...v1.0.3) (2026-12-28)
+
+
+### Build System
+
+* **deps-dev:** bump @types/leaflet from 1.9.22 to 1.9.23 in /web ([b4ad6b0](https://github.com/BigFlubba/OpenHaven/commit/b4ad6b02e59fe6c3e20f5bff421d207f434dc192))
+* **deps-dev:** bump @vitejs/plugin-react from 6.1.0 to 6.4.0 in /web ([9eb0361](https://github.com/BigFlubba/OpenHaven/commit/9eb0361b3c2459ad4793d220e1cbace620939f70))
+* **deps-dev:** bump typescript from 5.9.3 to 7.1.2 in /web ([7c43a99](https://github.com/BigFlubba/OpenHaven/commit/7c43a992d7fac464a1e8497a4af78a0a1655f2f8))
+* **deps-dev:** bump vite from 8.3.5 to 8.4.6 in /web ([e0a5e68](https://github.com/BigFlubba/OpenHaven/commit/e0a5e682ea04c0865a83d51e7b5747619facb1d0))
+* **deps:** bump actions/checkout from 4.4.0 to 7.0.1 ([d4c9968](https://github.com/BigFlubba/OpenHaven/commit/d4c99683695d229fa5cf770102f151428c256a04))
+* **deps:** bump actions/deploy-pages from 4.0.5 to 5.0.1 ([c483362](https://github.com/BigFlubba/OpenHaven/commit/c483362bc792dac31c42a0356294d313a261e1fa))
+* **deps:** bump actions/setup-java from 4.9.1 to 6.3.0 ([161e599](https://github.com/BigFlubba/OpenHaven/commit/161e5998adab26125a2bbca026b854115b20c201))
+* **deps:** bump actions/upload-artifact from 4.6.2 to 7.0.2 ([602f803](https://github.com/BigFlubba/OpenHaven/commit/602f803c79dd04a34e66ad90f1da3d3d0c0d1d8f))
+* **deps:** bump android_intent_plus from 5.3.1 to 6.1.0 in /app ([7068a71](https://github.com/BigFlubba/OpenHaven/commit/7068a719d1018af4e2d0cfa6c086ec5293524a3d))
+* **deps:** bump github.com/coder/websocket from 1.8.15 to 1.8.17 in /backend ([ddafd5c](https://github.com/BigFlubba/OpenHaven/commit/ddafd5c3fe3ba4b8754c725df2f03df44f8334c1))
+* **deps:** bump github.com/go-chi/chi/v5 from 5.3.1 to 5.5.0 in /backend ([7bec6d0](https://github.com/BigFlubba/OpenHaven/commit/7bec6d0c0d6b7a9841a9f2c86a4ab426ba2fb423))
+* **deps:** bump github.com/golang-jwt/jwt/v5 from 5.3.1 to 5.4.0 in /backend ([f721fb6](https://github.com/BigFlubba/OpenHaven/commit/f721fb60046d5cd9b3ecb9009278dd9fb45891cd))
+* **deps:** bump github.com/golang-migrate/migrate/v4 from 4.19.1 to 4.20.1 in /backend ([49fdfb2](https://github.com/BigFlubba/OpenHaven/commit/49fdfb2faea84f897f7b546bee1d8bccfea54e84))
+* **deps:** bump github.com/jackc/pgx/v5 from 5.10.0 to 5.13.0 in /backend ([274e465](https://github.com/BigFlubba/OpenHaven/commit/274e465add9c79993a189b951584efa7a5841482))
+* **deps:** bump golang.org/x/crypto from 0.55.0 to 0.62.0 in /backend ([2680b8c](https://github.com/BigFlubba/OpenHaven/commit/2680b8cb98683a097dcb8c9246668b92cbf387be))
+* **deps:** bump http from 1.6.0 to 1.7.0 in /app ([649de7b](https://github.com/BigFlubba/OpenHaven/commit/649de7b1fcad0aef1a1dfbe981304e7c20396091))
+* **deps:** bump image_picker from 1.2.3 to 1.2.4 in /app ([284bdf8](https://github.com/BigFlubba/OpenHaven/commit/284bdf888da98bafd4cff236828c9e9ae6e1c3fb))
+* **deps:** bump react-leaflet from 4.2.1 to 5.0.0 in /web ([24cf95b](https://github.com/BigFlubba/OpenHaven/commit/24cf95bf2cd84f5ec099f16485d2eb31225d8d7f))
+* **deps:** bump shared_preferences from 2.5.5 to 2.5.6 in /app ([8be2531](https://github.com/BigFlubba/OpenHaven/commit/8be2531817a3e6567e3dac3e0a4aa9e892967d2d))
+* **deps:** bump softprops/action-gh-release from 2.6.2 to 3.1.0 ([1def6a9](https://github.com/BigFlubba/OpenHaven/commit/1def6a95c75e349dbae6796d4eb4a7f9c6adc474))
+* **deps:** bump unifiedpush from 6.2.0 to 6.2.1 in /app ([661ac9d](https://github.com/BigFlubba/OpenHaven/commit/661ac9d7c94a8c809e931d014c46cdc5483048d2))
+
 ## [1.0.2](https://github.com/BigFlubba/OpenHaven/compare/v1.0.1...v1.0.2) (2026-12-27)
 
 
