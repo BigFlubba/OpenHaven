@@ -73,7 +73,7 @@
             <li>Set <code>PLATFORM_ADMIN_EMAIL</code> and <code>PLATFORM_ADMIN_PASSWORD</code>. This creates the first admin and <strong>closes open registration</strong> (invite codes required).</li>
             <li>Set <code>TLS_BEHIND_PROXY=true</code> (Compose default) so the API accepts HTTP from Caddy on the private network.</li>
           </ol>
-          <p>Step 5 in detail — DNS records, certificate behavior, and troubleshooting — is covered in <a href="https://github.com/BigFlubba/OpenHaven/blob/main/docs/custom-domain.md">custom-domain.md</a>. The admin panel's <strong>Settings → Custom domain</strong> card runs live DNS and HTTPS checks against your setup.</p>
+          <p>Step 5 in detail — DNS records, certificate behavior, and troubleshooting — is covered in <a href="https://github.com/BigFlubba/OpenHaven/blob/main/docs/reverse-proxy.md">docs/reverse-proxy.md</a>. The admin panel's <strong>Settings → Custom domain</strong> card runs live DNS and HTTPS checks against your setup.</p>
 
           <h2>Android push (ntfy)</h2>
           <p>Do <strong>not</strong> publish ntfy on <code>0.0.0.0:2586</code>. Current Compose binds loopback only.</p>
@@ -105,7 +105,7 @@ SATELLITE_TILE_URL=</code></pre>
 ALLOWED_ORIGIN=https://openhaven.example.com
 PUBLIC_BASE_URL=https://openhaven.example.com
 APP_ENV=production</code></pre>
-          <p>Then <code>docker compose up -d</code>. Point the apps at <code>https://your-domain</code>. Full DNS and NAT-loopback notes: <a href="https://github.com/BigFlubba/OpenHaven/blob/main/docs/custom-domain.md">docs/custom-domain.md</a>.</p>
+          <p>Then <code>docker compose up -d</code>. Point the apps at <code>https://your-domain</code>. Full DNS and NAT-loopback notes: <a href="https://github.com/BigFlubba/OpenHaven/blob/main/docs/reverse-proxy.md">docs/reverse-proxy.md</a>.</p>
 
           <h2>Family setup</h2>
           <ol>
