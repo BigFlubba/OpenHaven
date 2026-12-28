@@ -15,7 +15,7 @@ dependencies:
   # 2.3.x supports the project's Dart 3.4 lower bound.
   local_auth: ^2.3.0
   # HTTP client for the API (used by the login stub later).
-  http: ^1.2.2
+  http: ^1.7.0
   # Background location tracking: runs a background isolate so the device keeps
   # reporting its position when the app is backgrounded or killed.
   background_locator_2: ^2.0.6
