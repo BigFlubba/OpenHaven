@@ -4,9 +4,14 @@ name: Publish Docker images
 # self-hosters can pull prebuilt images instead of building locally.
 #
 # Triggers:
-#   - release: published — release-please cuts the releases; the release tag
-#     becomes the image tag with the leading "v" stripped, plus `latest`.
-#   - workflow_dispatch — optional `tag` input; defaults to dev-<short-sha>.
+#   - release: published — for releases cut by humans or other tools; the
+#     release tag becomes the image tag with the leading "v" stripped, plus
+#     `latest`. NOTE: release-please cuts its releases with GITHUB_TOKEN, and
+#     GITHUB_TOKEN events do not trigger workflows — release-please.yml
+#     dispatches this workflow (with publish_latest=true) for those instead.
+#   - workflow_dispatch — optional `tag` input (defaults to dev-<short-sha>);
+#     `publish_latest` additionally publishes the `latest` tag. This is how
+#     release-please.yml triggers image publishing for its releases.
 #
 # NOTE: this workflow only fires on release/dispatch events, so it never runs
 # on pull requests — a PR that changes it will show no result here by design.
@@ -22,6 +27,11 @@ on:
           Image tag to publish. Defaults to dev-<short commit sha>.
         required: false
         type: string
+      publish_latest:
+        description: >-
+          Also publish the latest tag (set by the release-please dispatch).
+        required: false
+        type: boolean
 
 permissions:
   contents: read
@@ -48,6 +58,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           INPUT_TAG: ${{ github.event.inputs.tag }}
+          PUBLISH_LATEST: ${{ github.event.inputs.publish_latest }}
           OWNER: ${{ github.repository_owner }}
         run: |
           set -eu
@@ -56,25 +67,31 @@ jobs:
           owner="${OWNER,,}"
           if [ "$EVENT_NAME" = "release" ]; then
             version="${RELEASE_TAG#v}"
-            {
-              echo "api_tags<<EOFTAGS"
-              printf '%s\n' "ghcr.io/${owner}/openhaven-api:${version}" "ghcr.io/${owner}/openhaven-api:latest"
-              echo "EOFTAGS"
-              echo "updater_tags<<EOFTAGS"
-              printf '%s\n' "ghcr.io/${owner}/openhaven-updater:${version}" "ghcr.io/${owner}/openhaven-updater:latest"
-              echo "EOFTAGS"
-            } >> "$GITHUB_OUTPUT"
+            api_tags=(
+              "ghcr.io/${owner}/openhaven-api:${version}"
+              "ghcr.io/${owner}/openhaven-api:latest"
+            )
+            updater_tags=(
+              "ghcr.io/${owner}/openhaven-updater:${version}"
+              "ghcr.io/${owner}/openhaven-updater:latest"
+            )
           else
             tag="${INPUT_TAG:-dev-$(git rev-parse --short HEAD)}"
-            {
-              echo "api_tags<<EOFTAGS"
-              printf '%s\n' "ghcr.io/${owner}/openhaven-api:${tag}"
-              echo "EOFTAGS"
-              echo "updater_tags<<EOFTAGS"
-              printf '%s\n' "ghcr.io/${owner}/openhaven-updater:${tag}"
-              echo "EOFTAGS"
-            } >> "$GITHUB_OUTPUT"
+            api_tags=("ghcr.io/${owner}/openhaven-api:${tag}")
+            updater_tags=("ghcr.io/${owner}/openhaven-updater:${tag}")
+            if [ "$PUBLISH_LATEST" = "true" ]; then
+              api_tags+=("ghcr.io/${owner}/openhaven-api:latest")
+              updater_tags+=("ghcr.io/${owner}/openhaven-updater:latest")
+            fi
           fi
+          {
+            echo "api_tags<<EOFTAGS"
+            printf '%s\n' "${api_tags[@]}"
+            echo "EOFTAGS"
+            echo "updater_tags<<EOFTAGS"
+            printf '%s\n' "${updater_tags[@]}"
+            echo "EOFTAGS"
+          } >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 

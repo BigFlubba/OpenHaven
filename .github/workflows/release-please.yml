@@ -4,6 +4,12 @@ name: Release Please
 # "chore: release X.Y.Z" pull request that bumps .release-please-manifest.json
 # and writes CHANGELOG.md; merging that PR cuts the v* GitHub Release.
 # The apk-* tester releases (apk.yml) stay independent of this flow.
+#
+# Releases cut with GITHUB_TOKEN do not trigger other workflows, so the
+# release: published trigger on docker-publish.yml never hears about them —
+# the dispatch step below publishes the images instead. The concurrency group
+# serializes runs so rapid consecutive pushes to main cannot race two
+# release-please runs into "A pull request already exists" (seen once live).
 
 on:
   push:
@@ -13,12 +19,39 @@ permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: release-please-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4
+        id: release
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      # Mirror the release-event path: publish the version tag plus `latest`.
+      # releases_created is set by the action at runtime (verified in
+      # dist/index.js); it is true exactly when this run cut a GitHub release,
+      # not when it only opened/updated a release PR.
+      - name: Publish images for the new release
+        if: steps.release.outputs.releases_created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          # Latest v* release — apk-* tester releases may sort newer.
+          tag=$(gh api "repos/${{ github.repository }}/releases?per_page=20" \
+            --jq '[.[] | select(.tag_name | startswith("v"))][0].tag_name')
+          if [ -z "$tag" ]; then
+            echo "No v* release found after the release cut; aborting" >&2
+            exit 1
+          fi
+          version="${tag#v}"
+          echo "Cut ${tag}; dispatching docker-publish for ${version} + latest"
+          gh api "repos/${{ github.repository }}/actions/workflows/docker-publish.yml/dispatches" \
+            -f ref=main -f "tag=${version}" -f publish_latest=true
