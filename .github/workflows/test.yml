@@ -171,3 +171,68 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build API and updater images
         run: docker compose build api updater
+
+  # Builds the PR images (api + updater) and saves them as an artifact so the
+  # pr-image-publish workflow can push them to GHCR from the trusted base-repo
+  # context. Fork PRs get a read-only token in this workflow, so this job never
+  # pushes — it only saves (same split as Tubeless's docker-pr +
+  # pr-image-publish).
+  #
+  # "Only when needed": gated on the same docker paths as the docker job and
+  # on pull_request events only — pushes to main rely on the release flow, not
+  # PR images. A PR that touches nothing docker-related skips this job (reports
+  # Success, produces no artifact) and pr-image-publish no-ops on it.
+  # release-please PRs only touch manifest/changelog/version files, so they
+  # skip automatically without a special case.
+  docker-pr:
+    name: Build PR images
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.docker == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # For pull_request events github.sha is the ephemeral merge commit
+      # (refs/pull/N/merge), not the PR's head commit. Version-stamp and tag
+      # with the head SHA so the image matches what the contributor pushed.
+      - name: Short head SHA
+        id: meta
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: echo "sha=${HEAD_SHA:0:7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build API image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: backend/Dockerfile
+          build-args: |
+            GIT_COMMIT=${{ github.event.pull_request.head.sha }}
+          load: true
+          push: false
+          tags: openhaven-api-pr:${{ github.event.number }}
+          cache-from: type=gha,scope=openhaven
+          cache-to: type=gha,mode=max,scope=openhaven
+      - name: Build updater image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: updater
+          file: updater/Dockerfile
+          load: true
+          push: false
+          tags: openhaven-updater-pr:${{ github.event.number }}
+          cache-from: type=gha,scope=openhaven
+          cache-to: type=gha,mode=max,scope=openhaven
+      - name: Save images and metadata
+        run: |
+          docker save "openhaven-api-pr:${{ github.event.number }}" "openhaven-updater-pr:${{ github.event.number }}" -o image.tar
+          mkdir -p meta
+          echo "${{ github.event.number }}" > meta/pr
+          echo "${{ steps.meta.outputs.sha }}" > meta/sha
+      - name: Upload image artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-image
+          path: |
+            image.tar
+            meta/
+          retention-days: 1
