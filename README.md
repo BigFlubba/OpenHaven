@@ -723,3 +723,5 @@ v3.0](LICENSE).
 - [tileserver-gl](https://github.com/maptiler/tileserver-gl) for private maps
 - [background_locator_2](https://pub.dev/packages/background_locator_2) for
   the background location isolate we vendor and patch
+
+<!-- ci-note -->
