@@ -1,9 +1,13 @@
 name: Test
 
-# Quality gate on every pull request and on main. The iOS parity gate lives in
-# ios.yml (path-restricted to app code) and the CA-trust gate in ca-trust.yml
-# (path-restricted to the code it covers), to keep expensive runner minutes —
-# especially macOS — down.
+# Quality gate on every pull request and on main. Each job runs only when the
+# code it covers changed: the `changes` job (dorny/paths-filter) classifies the
+# diff once, and every test job gates on its output via `if:`. A job skipped
+# by a condition reports "Success", so the required checks in the "Main"
+# ruleset stay satisfied for PRs that touch only unrelated paths (e.g. site/).
+# The iOS parity gate (ios.yml) and the CA-trust gate (ca-trust.yml) are
+# path-restricted the same way, to keep expensive runner minutes — especially
+# macOS — down.
 
 on:
   pull_request:
@@ -12,13 +16,52 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: test-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # Classifies the diff once; every job below gates on its outputs. Including
+  # this workflow's own path in every filter means an edit here re-runs
+  # everything, so a broken change to the gate itself cannot slip through
+  # unexercised.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      updater: ${{ steps.filter.outputs.updater }}
+      app: ${{ steps.filter.outputs.app }}
+      web: ${{ steps.filter.outputs.web }}
+      docker: ${{ steps.filter.outputs.docker }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+              - '.github/workflows/test.yml'
+            updater:
+              - 'updater/**'
+              - '.github/workflows/test.yml'
+            app:
+              - 'app/**'
+              - '.github/workflows/test.yml'
+            web:
+              - 'web/**'
+              - '.github/workflows/test.yml'
+            docker:
+              - 'backend/**'
+              - 'updater/**'
+              - 'docker-compose.yml'
+              - '.github/workflows/test.yml'
+
   backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -32,6 +75,8 @@ jobs:
         run: go test ./...
 
   updater:
+    needs: changes
+    if: needs.changes.outputs.updater == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -45,6 +90,8 @@ jobs:
         run: go test ./...
 
   flutter:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -66,6 +113,8 @@ jobs:
   # Format + vet gate for the Go modules. gofmt runs against the checked-out
   # (LF) blobs, so CRLF checkouts on developer machines don't matter.
   lint:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true' || needs.changes.outputs.updater == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -92,6 +141,8 @@ jobs:
   # Admin panel (web/) typecheck + production build. The build output is what
   # gets embedded into the Go binary, so a broken tsc/vite build fails here.
   web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -110,8 +161,11 @@ jobs:
 
   # Real deploy-artifact build: the API image (backend/Dockerfile, multi-stage
   # incl. the embedded admin panel) and the updater sidecar. Catches Dockerfile
-  # and embed regressions that unit tests miss.
+  # and embed regressions that unit tests miss. The API image embeds the
+  # committed backend/web/dist bundle, so web/ changes flow through backend/**.
   docker:
+    needs: changes
+    if: needs.changes.outputs.docker == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

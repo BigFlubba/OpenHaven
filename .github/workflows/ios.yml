@@ -7,8 +7,8 @@ name: iOS Parity
 # vendored background_locator_2) fail at review time.
 #
 # macOS runner minutes are the most expensive in this repo, so this workflow is
-# path-restricted: it runs only when app code changes, on merges to main that
-# touch app code, weekly as a drift check, and on manual dispatch.
+# path-restricted: it runs only when app code changes (PRs and merges to main)
+# or on manual dispatch — never on a timer.
 
 on:
   pull_request:
@@ -20,8 +20,6 @@ on:
     paths:
       - 'app/**'
       - '.github/workflows/ios.yml'
-  schedule:
-    - cron: '30 6 * * 1'
   workflow_dispatch:
 
 permissions:
