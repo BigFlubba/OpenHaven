@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.2](https://github.com/BigFlubba/OpenHaven/compare/v1.1.1...v1.1.2) (2026-12-28)
+
+
+### Documentation
+
+* bump image tag examples to 1.1.1 ([#51](https://github.com/BigFlubba/OpenHaven/issues/51)) ([a6cf9b7](https://github.com/BigFlubba/OpenHaven/commit/a6cf9b736847ea047b30acab76a6625137e2d962))
+
+
+### Continuous Integration
+
+* grant actions write for the release-please dispatch ([#49](https://github.com/BigFlubba/OpenHaven/issues/49)) ([41fae04](https://github.com/BigFlubba/OpenHaven/commit/41fae047f25620daca3286bc3312301491224648))
+
 ## [1.1.1](https://github.com/BigFlubba/OpenHaven/compare/v1.1.0...v1.1.1) (2026-12-28)
 
 
