@@ -5,6 +5,9 @@
 # keeps both invocations on the same project.
 name: openhaven
 
+# CI note: edits here trigger the docker + docker-pr jobs in test.yml; the
+# docker-pr job builds per-PR images that pr-image-publish.yml pushes to GHCR.
+
 services:
   caddy:
     image: caddy:2-alpine
