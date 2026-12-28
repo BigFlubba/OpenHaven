@@ -185,6 +185,10 @@ need a valid invite code.
 
 ## Quick start
 
+No domain or certificate is required to get started: Caddy serves plain HTTP
+on port **80** (`SITE_ADDRESS=:80` is the default), so the whole stack works
+on an IP address from the first `docker compose up`.
+
 ### Prerequisites
 
 - Docker and Docker Compose
@@ -203,14 +207,19 @@ Existing deployments should retain their current `DATABASE_URL`,
 `POSTGRES_USER`, and `POSTGRES_DB` values during the upgrade. The OpenHaven
 database defaults are for fresh installations and do not rename stored data.
 
-The API is at `http://localhost` (via Caddy):
+The stack is reachable on the server at `http://localhost` and from any other
+machine on the network at `http://<server-ip>`:
 
 ```bash
-curl http://localhost/healthz
+curl http://localhost/healthz        # on the server itself
+curl http://192.168.1.20/healthz     # from elsewhere — use your server's IP
 # {"status":"ok"}
 ```
 
 ### 2. Create an account
+
+Run these on the server, or replace `http://localhost` with
+`http://<server-ip>`:
 
 ```bash
 curl -X POST http://localhost/auth/register \
@@ -229,8 +238,21 @@ first start. See [Web admin panel](#web-admin-panel).
 ### 3. Point the app at your server
 
 Install the APK from the admin panel's **APK** page, or run from source
-(see [Mobile apps](#mobile-apps)). On first launch, enter the server URL
-if it was not baked in at build time.
+(see [Mobile apps](#mobile-apps)). On first launch, enter your server URL in
+`http://<ip>` form — port 80 is the default, so no port suffix is needed
+(for example `http://192.168.1.20`). If you exposed the API on a different
+port, use `http://<ip>:<port>` instead.
+
+Notes for IP-based setups:
+
+- **Plain HTTP is fine on a trusted LAN.** The default `APP_ENV=development`
+  allows it. On the public internet, put TLS in front first.
+- **Push (ntfy):** the `.env` default binds ntfy to loopback only
+  (`NTFY_BASE_URL=http://localhost:2586`). Phones on other devices cannot
+  register for UnifiedPush until `NTFY_BASE_URL` points at an address they
+  can reach. iOS push (APNs) needs TLS regardless.
+- **TLS, custom domains, and other reverse proxies** (Traefik, nginx): see
+  [docs/reverse-proxy.md](docs/reverse-proxy.md).
 
 Public internet deployments: follow [docs/self-hosting.md](docs/self-hosting.md)
 before you invite anyone.
@@ -356,38 +378,20 @@ spaces and dashes (`ab12-cd34` matches `AB12CD34`).
 
 ### APK builds
 
-The server does **not** build APKs. CI
-([`.github/workflows/apk.yml`](.github/workflows/apk.yml)) builds a signed
-release APK on merge to `main` (when `app/` changes) and publishes it as a
-GitHub Release tagged `apk-<run_number>` for testers. Those CI tags are not
-GitHub Latest.
-
-The admin **Download** button follows the latest user-facing `v*` semver
-GitHub Release that has an `.apk` asset (for example `v0.1.0`) and caches
-it in `APK_DIR`. It does not use the `apk-*` firehose.
+The server does **not** build APKs. The admin **Download** button follows the
+latest user-facing `v*` semver GitHub Release that has an `.apk` asset (for
+example `v0.1.0`) and caches it in `APK_DIR`. It does not use the `apk-*`
+CI firehose.
 
 Public GitHub Releases do not need a token. Set `APK_GITHUB_TOKEN` in
 `.env` only if you fetch from a private fork or hit GitHub's
 unauthenticated rate limit, then recreate the API container.
 
-Release APKs are signed with a dedicated upload keystore so Android can
-install each new build as an in-place update. CI requires these repository
-secrets:
-
-- `ANDROID_KEYSTORE_BASE64` — base64-encoded `upload-keystore.jks`
-- `ANDROID_KEYSTORE_PASSWORD` — keystore and key password
-- `ANDROID_KEY_ALIAS` — key alias (`upload`)
-
-`versionCode` is the workflow `run_number` (`flutter build apk --build-number`).
-Bump `version:` in `app/pubspec.yaml` only when you want the user-visible
-`versionName` to change.
-
-Keep a backup of `app/android/upload-keystore.jks` and
-`app/android/key.properties` (both gitignored). Losing the keystore means
-users have to uninstall before they can install a newly signed APK.
-
 One generic APK works for every deployment because of the runtime server URL
 screen.
+
+For CI build details, signing keystores, and `versionCode`/`versionName`
+rules, see [docs/building.md](docs/building.md#building-the-android-apk).
 
 ### Updating the server
 
@@ -643,39 +647,9 @@ All routes require a platform admin. The SPA at `/admin` calls these under
 
 ## Development
 
-### Layout
-
-```
-├── backend/          Go API (REST + WebSocket, embedded admin SPA)
-├── app/              Flutter app (Android + iOS)
-├── web/              Admin panel source (Vite + React + Leaflet)
-├── caddy/            Caddyfile
-├── apk/              Cached GitHub Release APK
-└── docker-compose.yml
-```
-
-Migrations live in `backend/internal/db/migrations/` and run automatically
-at API startup.
-
-### Run the API without Docker
-
-```bash
-cd backend
-go build -o server ./cmd/server
-DATABASE_URL="postgres://openhaven:openhaven@localhost:5432/openhaven?sslmode=disable" \
-JWT_SECRET="$(openssl rand -base64 48)" \
-./server
-```
-
-### Rebuild the admin panel
-
-```bash
-cd web
-npm install
-npm run build          # writes backend/web/dist/
-cd ../backend
-go build ./...         # embeds dist/ into the binary
-```
+Build instructions — repository layout, running the API without Docker,
+rebuilding the admin panel, and APK signing — live in
+[docs/building.md](docs/building.md).
 
 The shared-location group is called a **family** everywhere. Earlier builds
 used “group” and “circle” for the same idea; those are gone.
