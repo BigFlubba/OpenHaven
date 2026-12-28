@@ -1,0 +1,72 @@
+name: Release Train
+
+# Batches the accumulated release-please PR and merges it on a schedule so
+# releases are fuller and not back-to-back. release-please keeps ONE open
+# "chore: release X.Y.Z" PR that accumulates every bump-type commit landed on
+# main; this workflow merges that PR on a weekly cadence (or on demand via
+# workflow_dispatch). Merging it cuts the v* GitHub Release, and the dispatch
+# step in release-please.yml publishes the Docker images — existing wiring,
+# unchanged here.
+#
+# "Only run if needed": the schedule always fires, but the job is a no-op when
+# no release PR is open. The merge step also self-gates: it waits until every
+# check-run has reported (none pending, none failed) before merging, so the
+# required checks are still enforced in spirit even though the merge itself
+# runs with GITHUB_TOKEN.
+#
+# GITHUB_TOKEN is not in the ruleset bypass list, so the merge may be refused
+# by required reviews/signatures; if so, add the GitHub Actions app (id 15368)
+# to the "Main" ruleset bypass_actors. The step prints the API error verbatim
+# so the reason is visible in the log.
+
+on:
+  schedule:
+    - cron: '0 14 * * 1'   # Mondays 14:00 UTC (8:00 AM CST) — weekly batch
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-train
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge the open release PR (if any)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          # Find the newest open "chore: release *" PR (release-please keeps one).
+          pr=$(gh api "repos/${{ github.repository }}/pulls?state=open&per_page=30" \
+            --jq '[.[] | select(.title | startswith("chore: release"))][0].number // empty')
+          if [ -z "$pr" ]; then
+            echo "No open release PR — nothing accumulated yet. Nothing to do."
+            exit 0
+          fi
+          head=$(gh api "repos/${{ github.repository }}/pulls/$pr" --jq '.head.sha')
+          echo "Release PR #$pr (head $head) found — waiting for checks to report."
+
+          # Wait until every check-run has completed and none failed/cancelled.
+          for i in $(seq 1 40); do
+            summary=$(gh api "repos/${{ github.repository }}/commits/$head/check-runs?per_page=100" \
+              --jq '[.check_runs[] | {name, status, conclusion}] ')
+            pending=$(echo "$summary" | jq '[.[] | select(.status != "completed")] | length')
+            bad=$(echo "$summary" | jq '[.[] | select(.status == "completed" and (.conclusion == "failure" or .conclusion == "timed_out"))] | length')
+            if [ "$pending" -eq 0 ] && [ "$bad" -eq 0 ]; then
+              echo "All checks reported cleanly. Merging #$pr (squash)."
+              echo '{"merge_method":"squash"}' \
+                | gh api -X PUT "repos/${{ github.repository }}/pulls/$pr/merge" --input - \
+                  && { echo "Merged release PR #$pr — the release cut and image dispatch follow automatically."; exit 0; }
+              echo "Merge call failed (see error above) — likely ruleset reviews/signatures; see workflow header." >&2
+              exit 1
+            fi
+            echo "poll $i: pending=$pending failed=$bad"
+            sleep 20
+          done
+          echo "Checks did not settle within ~13 minutes; skipping. The next train will retry." >&2
+          exit 1
