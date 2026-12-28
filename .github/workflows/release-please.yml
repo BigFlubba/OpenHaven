@@ -57,5 +57,11 @@ jobs:
           fi
           version="${tag#v}"
           echo "Cut ${tag}; dispatching docker-publish for ${version} + latest"
-          gh api "repos/${{ github.repository }}/actions/workflows/docker-publish.yml/dispatches" \
-            -f ref=main -f "tag=${version}" -f publish_latest=true
+          # NOTE: the dispatch API wants a JSON body with the inputs nested
+          # under "inputs" — `gh api -f tag=... publish_latest=...` sends them
+          # as top-level form fields and gets a 422 ("not permitted keys").
+          curl -sf -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${GITHUB_API_URL}/repos/${{ github.repository }}/actions/workflows/docker-publish.yml/dispatches" \
+            -d "{\"ref\":\"main\",\"inputs\":{\"tag\":\"${version}\",\"publish_latest\":true}}"
