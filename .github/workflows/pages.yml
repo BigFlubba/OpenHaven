@@ -38,7 +38,7 @@ jobs:
       - name: Inject analytics snippet (official deployment only)
         if: github.repository == 'BigFlubba/OpenHaven'
         run: |
-          find site -name '*.html' -print0 | xargs -0 sed -i 's#</head>#  <script async data-domain="openfamily.app" src="https://stats.subwiz.ai/js/pa-L7jWcNReMehlGYzagVUpb.js"></script>\n</head>#'
+          find site -name '*.html' -print0 | xargs -0 sed -i 's#</head>#  <script async data-domain="openhaven.me" src="https://stats.subwiz.ai/js/pa-L7jWcNReMehlGYzagVUpb.js"></script>\n</head>#'
           grep -q 'stats.subwiz.ai/js/pa-' site/index.html
           grep -q 'stats.subwiz.ai/js/pa-' site/compare/index.html
           printf '\n// Plausible v3 tracker: define the official queue shim and start\n// auto-capture (the pa-*.js script does not initialize itself).\nwindow.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)};\nplausible.init=plausible.init||function(i){plausible.o=i||{}};\nplausible.init();\n' >> site/script.js
