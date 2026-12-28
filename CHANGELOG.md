@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.1](https://github.com/BigFlubba/OpenHaven/compare/v1.1.0...v1.1.1) (2026-12-28)
+
+
+### Documentation
+
+* add prebuilt-image install instructions ([#46](https://github.com/BigFlubba/OpenHaven/issues/46)) ([6bc31a1](https://github.com/BigFlubba/OpenHaven/commit/6bc31a1047431fda3e96c80195e43843d1ac9449))
+
+
+### Continuous Integration
+
+* publish images when release-please cuts a release ([#48](https://github.com/BigFlubba/OpenHaven/issues/48)) ([d260162](https://github.com/BigFlubba/OpenHaven/commit/d2601623cc3eece63aeed104795f4f24ea62537e))
+* smoke-test PR image publishing ([#45](https://github.com/BigFlubba/OpenHaven/issues/45)) ([d382a1d](https://github.com/BigFlubba/OpenHaven/commit/d382a1d85e61943afedacc52e05ba53c055305cb))
+
 ## [1.1.0](https://github.com/BigFlubba/OpenHaven/compare/v1.0.3...v1.1.0) (2026-12-28)
 
 
