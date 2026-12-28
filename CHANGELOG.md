@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.4](https://github.com/BigFlubba/OpenHaven/compare/v1.1.3...v1.1.4) (2026-12-28)
+
+
+### Continuous Integration
+
+* add weekly release train to batch releases ([#55](https://github.com/BigFlubba/OpenHaven/issues/55)) ([8404a4a](https://github.com/BigFlubba/OpenHaven/commit/8404a4a4f1f7ae34b2b3e75b420932a1fc479a13))
+
 ## [1.1.3](https://github.com/BigFlubba/OpenHaven/compare/v1.1.2...v1.1.3) (2026-12-28)
 
 
