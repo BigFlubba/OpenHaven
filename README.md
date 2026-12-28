@@ -378,38 +378,20 @@ spaces and dashes (`ab12-cd34` matches `AB12CD34`).
 
 ### APK builds
 
-The server does **not** build APKs. CI
-([`.github/workflows/apk.yml`](.github/workflows/apk.yml)) builds a signed
-release APK on merge to `main` (when `app/` changes) and publishes it as a
-GitHub Release tagged `apk-<run_number>` for testers. Those CI tags are not
-GitHub Latest.
-
-The admin **Download** button follows the latest user-facing `v*` semver
-GitHub Release that has an `.apk` asset (for example `v0.1.0`) and caches
-it in `APK_DIR`. It does not use the `apk-*` firehose.
+The server does **not** build APKs. The admin **Download** button follows the
+latest user-facing `v*` semver GitHub Release that has an `.apk` asset (for
+example `v0.1.0`) and caches it in `APK_DIR`. It does not use the `apk-*`
+CI firehose.
 
 Public GitHub Releases do not need a token. Set `APK_GITHUB_TOKEN` in
 `.env` only if you fetch from a private fork or hit GitHub's
 unauthenticated rate limit, then recreate the API container.
 
-Release APKs are signed with a dedicated upload keystore so Android can
-install each new build as an in-place update. CI requires these repository
-secrets:
-
-- `ANDROID_KEYSTORE_BASE64` — base64-encoded `upload-keystore.jks`
-- `ANDROID_KEYSTORE_PASSWORD` — keystore and key password
-- `ANDROID_KEY_ALIAS` — key alias (`upload`)
-
-`versionCode` is the workflow `run_number` (`flutter build apk --build-number`).
-Bump `version:` in `app/pubspec.yaml` only when you want the user-visible
-`versionName` to change.
-
-Keep a backup of `app/android/upload-keystore.jks` and
-`app/android/key.properties` (both gitignored). Losing the keystore means
-users have to uninstall before they can install a newly signed APK.
-
 One generic APK works for every deployment because of the runtime server URL
 screen.
+
+For CI build details, signing keystores, and `versionCode`/`versionName`
+rules, see [docs/building.md](docs/building.md#building-the-android-apk).
 
 ### Updating the server
 
@@ -665,39 +647,9 @@ All routes require a platform admin. The SPA at `/admin` calls these under
 
 ## Development
 
-### Layout
-
-```
-├── backend/          Go API (REST + WebSocket, embedded admin SPA)
-├── app/              Flutter app (Android + iOS)
-├── web/              Admin panel source (Vite + React + Leaflet)
-├── caddy/            Caddyfile
-├── apk/              Cached GitHub Release APK
-└── docker-compose.yml
-```
-
-Migrations live in `backend/internal/db/migrations/` and run automatically
-at API startup.
-
-### Run the API without Docker
-
-```bash
-cd backend
-go build -o server ./cmd/server
-DATABASE_URL="postgres://openhaven:openhaven@localhost:5432/openhaven?sslmode=disable" \
-JWT_SECRET="$(openssl rand -base64 48)" \
-./server
-```
-
-### Rebuild the admin panel
-
-```bash
-cd web
-npm install
-npm run build          # writes backend/web/dist/
-cd ../backend
-go build ./...         # embeds dist/ into the binary
-```
+Build instructions — repository layout, running the API without Docker,
+rebuilding the admin panel, and APK signing — live in
+[docs/building.md](docs/building.md).
 
 The shared-location group is called a **family** everywhere. Earlier builds
 used “group” and “circle” for the same idea; those are gone.
