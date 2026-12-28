@@ -11,9 +11,10 @@ Cloudflare Tunnel — see [remote-access.md](remote-access.md).
 
 Every release publishes the two repo-built images to GHCR:
 `ghcr.io/bigflubba/openhaven-api` and `ghcr.io/bigflubba/openhaven-updater`
-(tags: the release version, plus `latest`). Pulling them skips the local
-build — useful on a NAS or small VPS. Do the `.env` checklist below first,
-then:
+(tags: the release version, plus `latest`). Publishing is automatic — the
+release workflow dispatches the image build, so no manual step is needed.
+Pulling them skips the local build — useful on a NAS or small VPS. Do the
+`.env` checklist below first, then:
 
 ```bash
 cp .env.example .env    # edit per the checklist below
