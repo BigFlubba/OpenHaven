@@ -185,6 +185,10 @@ need a valid invite code.
 
 ## Quick start
 
+No domain or certificate is required to get started: Caddy serves plain HTTP
+on port **80** (`SITE_ADDRESS=:80` is the default), so the whole stack works
+on an IP address from the first `docker compose up`.
+
 ### Prerequisites
 
 - Docker and Docker Compose
@@ -203,14 +207,19 @@ Existing deployments should retain their current `DATABASE_URL`,
 `POSTGRES_USER`, and `POSTGRES_DB` values during the upgrade. The OpenHaven
 database defaults are for fresh installations and do not rename stored data.
 
-The API is at `http://localhost` (via Caddy):
+The stack is reachable on the server at `http://localhost` and from any other
+machine on the network at `http://<server-ip>`:
 
 ```bash
-curl http://localhost/healthz
+curl http://localhost/healthz        # on the server itself
+curl http://192.168.1.20/healthz     # from elsewhere — use your server's IP
 # {"status":"ok"}
 ```
 
 ### 2. Create an account
+
+Run these on the server, or replace `http://localhost` with
+`http://<server-ip>`:
 
 ```bash
 curl -X POST http://localhost/auth/register \
@@ -229,8 +238,21 @@ first start. See [Web admin panel](#web-admin-panel).
 ### 3. Point the app at your server
 
 Install the APK from the admin panel's **APK** page, or run from source
-(see [Mobile apps](#mobile-apps)). On first launch, enter the server URL
-if it was not baked in at build time.
+(see [Mobile apps](#mobile-apps)). On first launch, enter your server URL in
+`http://<ip>` form — port 80 is the default, so no port suffix is needed
+(for example `http://192.168.1.20`). If you exposed the API on a different
+port, use `http://<ip>:<port>` instead.
+
+Notes for IP-based setups:
+
+- **Plain HTTP is fine on a trusted LAN.** The default `APP_ENV=development`
+  allows it. On the public internet, put TLS in front first.
+- **Push (ntfy):** the `.env` default binds ntfy to loopback only
+  (`NTFY_BASE_URL=http://localhost:2586`). Phones on other devices cannot
+  register for UnifiedPush until `NTFY_BASE_URL` points at an address they
+  can reach. iOS push (APNs) needs TLS regardless.
+- **TLS, custom domains, and other reverse proxies** (Traefik, nginx): see
+  [docs/reverse-proxy.md](docs/reverse-proxy.md).
 
 Public internet deployments: follow [docs/self-hosting.md](docs/self-hosting.md)
 before you invite anyone.
