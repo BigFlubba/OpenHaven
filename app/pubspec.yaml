@@ -20,7 +20,7 @@ dependencies:
   # reporting its position when the app is backgrounded or killed.
   background_locator_2: ^2.0.6
   # Plain key-value storage readable from the background isolate (credentials).
-  shared_preferences: ^2.3.0
+  shared_preferences: ^2.5.6
   # Interactive map (OpenStreetMap tiles) for the map-first home screen.
   flutter_map: ^7.0.2
   # Geographic coordinate type used by flutter_map.
