@@ -15,7 +15,6 @@ Canonical repository: https://github.com/BigFlubba/OpenHaven
 
 ## What it is not
 
-- Not NexaFlowFrance/OpenFamily (https://github.com/NexaFlowFrance/OpenFamily), a different product: a self-hosted family organizer for calendars, shopping, and chores
 - Not a fleet, vehicle, or asset tracker (see Traccar)
 - Not a commercial cloud family locator (Life360-class apps)
 - Not OwnTracks (an MQTT location recorder) and not Dawarich (a personal timeline)
