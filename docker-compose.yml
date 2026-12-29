@@ -8,6 +8,20 @@ name: openhaven
 # CI note: edits here trigger the docker + docker-pr jobs in test.yml; the
 # docker-pr job builds per-PR images that pr-image-publish.yml pushes to GHCR.
 
+# Networks: the stack is split across two Docker networks so database and
+# internal traffic stay off the public-facing network:
+#   - edge:     caddy <-> api. The only user-facing path; caddy publishes
+#               80/443. Caddy ALSO joins "internal" because the optional
+#               caddy/Caddyfile.with-push reverse-proxies to ntfy:80 (CADDYFILE
+#               is chosen at runtime, so caddy needs both attachments).
+#   - internal: api <-> postgres, ntfy, updater. Nothing on this network is
+#               published except ntfy's loopback-only 127.0.0.1:2586, which
+#               the local-dev default NTFY_BASE_URL=http://localhost:2586
+#               depends on.
+# Neither network is `internal: true`: caddy needs outbound internet for
+# Let's Encrypt and the updater needs it for git fetch / image pulls. The goal
+# is service isolation, not internet blocking.
+
 services:
   caddy:
     image: caddy:2-alpine
@@ -26,6 +40,11 @@ services:
       - ./caddy/${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    networks:
+      - edge
+      # Caddyfile.with-push reverse-proxies to ntfy:80; CADDYFILE is chosen at
+      # runtime, so caddy must reach ntfy on the internal network too.
+      - internal
     depends_on:
       - api
 
@@ -100,6 +119,10 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    networks:
+      # Talks to caddy on edge; reaches postgres/ntfy/updater on internal.
+      - edge
+      - internal
     expose:
       - "8080"
     healthcheck:
@@ -117,6 +140,9 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-openhaven}
     volumes:
       - pgdata:/home/postgres/pgdata/data
+    networks:
+      # Database traffic never touches the edge network.
+      - internal
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -138,7 +164,13 @@ services:
     expose:
       - "80"
     ports:
+      # Loopback-only: not exposed on the main network. The local-dev default
+      # NTFY_BASE_URL=http://localhost:2586 depends on this publish.
       - "127.0.0.1:2586:80"
+    networks:
+      # Reached by caddy (Caddyfile.with-push) and the api on the internal
+      # network only.
+      - internal
 
   # Sidecar that powers the in-admin "Update server" button. It mounts the
   # compose project (the git clone) and the host Docker socket so it can
@@ -174,6 +206,19 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    networks:
+      # Internal-only: the api calls the updater on this network; the updater
+      # needs outbound internet (git fetch, image pulls) but nothing reaches
+      # it from the edge network.
+      - internal
+
+networks:
+  # Public-facing network: caddy <-> api only. caddy publishes 80/443 here.
+  edge:
+  # Isolated network: api <-> postgres, ntfy, updater (and caddy, which the
+  # optional Caddyfile.with-push proxies to ntfy). Not `internal: true` —
+  # services still need outbound internet (Let's Encrypt, git fetch, pulls).
+  internal:
 
 volumes:
   caddy_data:
