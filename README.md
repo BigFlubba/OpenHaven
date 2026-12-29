@@ -160,6 +160,10 @@ different port, use `http://<ip>:<port>` instead.
 > releases come only from this repo or the openhaven.me website. Why:
 > [docs/mobile-apps.md](docs/mobile-apps.md#official-store-apps-why-are-there-none).
 
+- **Sideload the APK.** Follow
+  [docs/sideloading.md](docs/sideloading.md) for Google's current
+  verification steps (unknown-apps permission, Play Protect, and developer
+  verification).
 - **Plain HTTP is fine on a trusted LAN.** On the public internet, put TLS in
   front first — see [docs/reverse-proxy.md](docs/reverse-proxy.md).
 - **Push (ntfy):** phones can register for UnifiedPush only once
@@ -190,6 +194,8 @@ This README is the hub; every topic has a page in [`docs/`](docs/):
   location, push
 - [iOS app setup](docs/ios-setup.md) — Xcode, simulator, device signing,
   APNs push
+- [Sideloading](docs/sideloading.md) — install the APK with Google's
+  verification steps
 - [Building](docs/building.md) — repository layout, API without Docker, APK
   signing
 - [Google Play release](docs/google-play-release.md)
