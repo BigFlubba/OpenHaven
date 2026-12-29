@@ -2,11 +2,14 @@ name: Build Android APK and Play bundle
 
 # Builds a signed release APK on merges that touch the Flutter app (and on
 # manual dispatch) and publishes it as a GitHub Release tagged apk-<run_number>
-# for testers. Those CI tags are never GitHub Latest (make_latest: false).
+# for testers. Those CI tags are prereleases and never GitHub Latest
+# (prerelease: true, make_latest: false), so dev/tester builds stay out of
+# the public channel.
 #
 # Families and the admin Download button follow the latest user-facing v*
 # semver GitHub Release (for example v0.1.0), not this apk-* firehose. The
-# APK is not committed to the repository.
+# signed release APK for public v* releases is attached by release-please.yml
+# (asset openhaven-release.apk). The APK is not committed to the repository.
 #
 # Signing (required — debug-signed APKs cannot update each other across CI runs):
 #   ANDROID_KEYSTORE_BASE64    base64-encoded upload-keystore.jks
@@ -98,9 +101,10 @@ jobs:
           files: openhaven-release.apk
           fail_on_unmatched_files: true
           overwrite_files: true
+          prerelease: true
           make_latest: false
           body: |
-            Tester APK built from ${{ github.sha }}.
+            Dev/tester APK built from ${{ github.sha }}.
             versionCode ${{ github.run_number }}.
-            CI apk-* tags are not GitHub Latest. Families and the admin
-            Download button follow the latest v* semver release.
+            Prerelease: dev builds stay out of the public Latest channel.
+            Public v* releases carry the release APK (openhaven-release.apk).
