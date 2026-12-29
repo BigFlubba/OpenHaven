@@ -109,6 +109,10 @@ jobs:
       # One comment per push (duplicates accepted) — each documents the images
       # for that specific head SHA. The body is written to a file so the
       # markdown backticks never fight with YAML or shell quoting.
+      #
+      # The -dev packages are PRIVATE (repo owner and collaborators only), so
+      # the comment tells testers to docker login before pulling. Pushing with
+      # GITHUB_TOKEN is unaffected by package visibility.
       - name: Comment image tags on PR
         if: steps.check.outputs.exists == 'true'
         env:
@@ -126,5 +130,8 @@ jobs:
             printf 'OPENHAVEN_API_IMAGE=%s OPENHAVEN_UPDATER_IMAGE=%s OPENHAVEN_IMAGE_TAG=%s \\\n' \
               "${API_TAG%:*}" "${UPDATER_TAG%:*}" "${API_TAG##*:}"
             printf '  docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d --pull always\n```\n'
+            printf '\n> **Note:** the `-dev` packages are private; only the\n'
+            printf '> org/repo owner and collaborators can pull them. Run\n'
+            printf '> `docker login ghcr.io` before pulling.\n'
           } > body.txt
           gh api "repos/${{ github.repository }}/issues/${PR_NUM}/comments" -F body=@body.txt
