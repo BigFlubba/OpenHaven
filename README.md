@@ -249,8 +249,10 @@ first start. See [Web admin panel](#web-admin-panel).
 
 ### 3. Point the app at your server
 
-Install the APK from the admin panel's **APK** page, or run from source
-(see [Mobile apps](#mobile-apps)). On first launch, enter your server URL in
+Download the Android APK from the
+[latest release](https://github.com/BigFlubba/OpenHaven/releases/latest) (or
+the admin panel's **Builds** page), or run from source (see
+[Mobile apps](#mobile-apps)). On first launch, enter your server URL in
 `http://<ip>` form — port 80 is the default, so no port suffix is needed
 (for example `http://192.168.1.20`). If you exposed the API on a different
 port, use `http://<ip>:<port>` instead.
@@ -271,7 +273,9 @@ before you invite anyone.
 
 ## Family setup
 
-1. Install the Android APK (admin **Builds** page or the latest GitHub Release).
+1. Download the Android APK from the
+   [latest release](https://github.com/BigFlubba/OpenHaven/releases/latest)
+   (or the admin **Builds** page).
 2. Enter your server URL (for example `https://openhaven.example.com`).
 3. Create or join a family (invite code if the operator closed registration).
 4. Allow **Always** location and notifications. On Android, grant the battery
@@ -390,10 +394,15 @@ spaces and dashes (`ab12-cd34` matches `AB12CD34`).
 
 ### APK builds
 
+Public `v*` GitHub Releases ship the signed Android APK asset
+(`openhaven-release.apk`) — download it from the
+[latest release](https://github.com/BigFlubba/OpenHaven/releases/latest).
+The `apk-*` CI releases are prereleases: dev and tester builds that are
+never marked Latest and are not the supported install path.
+
 The server does **not** build APKs. The admin **Download** button follows the
-latest user-facing `v*` semver GitHub Release that has an `.apk` asset (for
-example `v0.1.0`) and caches it in `APK_DIR`. It does not use the `apk-*`
-CI firehose.
+latest user-facing `v*` semver GitHub Release that has an `.apk` asset and
+caches it in `APK_DIR`. It does not use the `apk-*` CI firehose.
 
 Public GitHub Releases do not need a token. Set `APK_GITHUB_TOKEN` in
 `.env` only if you fetch from a private fork or hit GitHub's
