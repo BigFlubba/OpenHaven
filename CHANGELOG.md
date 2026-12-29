@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/BigFlubba/OpenHaven/compare/v1.1.3...v1.2.0) (2026-12-29)
+
+
+### Features
+
+* add Portainer stack deployment guide and compose file ([#77](https://github.com/BigFlubba/OpenHaven/issues/77)) ([e459e1e](https://github.com/BigFlubba/OpenHaven/commit/e459e1e400084e741006f3ab6d2ad1c1a0ffe134)), closes [#76](https://github.com/BigFlubba/OpenHaven/issues/76)
+* isolate internal Docker traffic behind edge and internal networks ([#62](https://github.com/BigFlubba/OpenHaven/issues/62)) ([ad932b2](https://github.com/BigFlubba/OpenHaven/commit/ad932b256064a3277a133b8ac8e6f01ef69b749c)), closes [#61](https://github.com/BigFlubba/OpenHaven/issues/61)
+
 ## [1.1.3](https://github.com/BigFlubba/OpenHaven/compare/v1.1.2...v1.1.3) (2026-12-28)
 
 
