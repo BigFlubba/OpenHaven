@@ -11,6 +11,8 @@
   Life360-style live map, SOS, places, and history — not a calendar or shopping app.
 </p>
 
+[![Release](https://img.shields.io/github/v/release/BigFlubba/OpenHaven)](https://github.com/BigFlubba/OpenHaven/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/BigFlubba/OpenHaven/test.yml?branch=main&label=build)](https://github.com/BigFlubba/OpenHaven/actions/workflows/test.yml)
 [![Go](https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
 [![OpenStreetMap](https://img.shields.io/badge/Maps-OpenStreetMap-7EBC6F?logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org/)
