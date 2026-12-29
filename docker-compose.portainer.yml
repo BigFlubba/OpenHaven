@@ -1,0 +1,240 @@
+# Portainer stack for OpenHaven — a full deployment built from PREBUILT
+# images, because Portainer web-editor stacks cannot run `build:` sections.
+#
+# How this differs from docker-compose.yml:
+#   - api and updater pull the prebuilt images published by
+#     .github/workflows/docker-publish.yml (ghcr.io/bigflubba/openhaven-api
+#     and ghcr.io/bigflubba/openhaven-updater) instead of building locally.
+#     OPENHAVEN_IMAGE_TAG pins a release (default: latest), and
+#     OPENHAVEN_API_IMAGE / OPENHAVEN_UPDATER_IMAGE override the repository —
+#     same variables as docker-compose.ghcr.yml.
+#   - The api service passes through EVERY variable documented in
+#     .env.example (including PLATFORM_ADMIN_EMAIL / PLATFORM_ADMIN_PASSWORD,
+#     TLS_CERT_FILE / TLS_KEY_FILE, INSECURE_HTTP and FLUTTER_APP_DIR), so a
+#     Portainer stack can be configured entirely from the Portainer UI's
+#     environment variables.
+#   - CADDY_DIR: the Caddyfile bind mount resolves under
+#     ${CADDY_DIR:-./caddy} so web-editor users can point at an absolute host
+#     directory. Relative ./caddy paths do not resolve meaningfully inside a
+#     Portainer web-editor stack; Git-based stacks can leave it unset.
+#   - Updater sidecar: the in-admin "Update server" button is DISABLED by
+#     default (UPDATER_TOKEN empty). Enabling it under Portainer needs a host
+#     git clone mounted at REPO_DIR plus the host docker socket — see
+#     docs/portainer.md for the caveats.
+#
+# Network model (same split as docker-compose.yml):
+#   - edge:     caddy + api. The only user-facing path; caddy publishes
+#               80/443. Caddy ALSO joins "internal" because
+#               caddy/Caddyfile.with-push reverse-proxies to ntfy:80.
+#   - internal: api + postgres, ntfy, updater. No published ports except
+#               ntfy's loopback-only 127.0.0.1:2586 (the local-dev default
+#               NTFY_BASE_URL=http://localhost:2586 depends on it).
+# Neither network is `internal: true`: caddy needs outbound internet for
+# Let's Encrypt and the updater needs it for git fetch / image pulls.
+#
+# name: openhaven pins the compose project name, matching docker-compose.yml,
+# so the updater sidecar (when enabled) and Portainer operate on one project.
+
+name: openhaven
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # Local dev: ":80" (HTTP only). Production: your domain, e.g.
+      # "openhaven.example.com" (Caddy provisions Let's Encrypt automatically).
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      # Optional: public address for ntfy (UnifiedPush). Leave empty locally.
+      # Production: PUSH_ADDRESS=push.example.com and CADDYFILE=Caddyfile.with-push.
+      PUSH_ADDRESS: ${PUSH_ADDRESS:-}
+    volumes:
+      # Under Portainer, set CADDY_DIR to an absolute host directory that
+      # contains your Caddyfile (web-editor stacks do not resolve ./caddy).
+      - ${CADDY_DIR:-./caddy}/${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - edge
+      # Caddyfile.with-push reverse-proxies to ntfy:80; CADDYFILE is chosen at
+      # runtime, so caddy must reach ntfy on the internal network too.
+      - internal
+    depends_on:
+      - api
+
+  api:
+    image: ${OPENHAVEN_API_IMAGE:-ghcr.io/bigflubba/openhaven-api}:${OPENHAVEN_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      HTTP_ADDR: ":8080"
+      # Dev default uses sslmode=disable. In production (APP_ENV=production),
+      # set DATABASE_URL in the Portainer env with sslmode=require or
+      # sslmode=verify-full.
+      DATABASE_URL: "${DATABASE_URL:-postgres://${POSTGRES_USER:-openhaven}:${POSTGRES_PASSWORD:-openhaven}@postgres:5432/${POSTGRES_DB:-openhaven}?sslmode=disable}"
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      ACCESS_TOKEN_TTL: "15m"
+      REFRESH_TOKEN_TTL: "720h"
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-}
+      # Read-only passthrough so the admin panel can show domain status.
+      SITE_ADDRESS: ${SITE_ADDRESS:-}
+      APP_ENV: ${APP_ENV:-development}
+      # Caddy terminates TLS in front of the API.
+      TLS_BEHIND_PROXY: ${TLS_BEHIND_PROXY:-true}
+      # Direct HTTPS cert/key (optional; only used when NOT behind a proxy).
+      TLS_CERT_FILE: ${TLS_CERT_FILE:-}
+      TLS_KEY_FILE: ${TLS_KEY_FILE:-}
+      # Explicit opt-out of TLS (trusted private networks only).
+      INSECURE_HTTP: ${INSECURE_HTTP:-false}
+      # Include the tracked user's name in push payloads.
+      VERBOSE_PUSH: ${VERBOSE_PUSH:-false}
+      # Advertised to the app via GET /config so a generic APK can register
+      # UnifiedPush without a dart-define.
+      NTFY_BASE_URL: ${NTFY_BASE_URL:-http://localhost:2586}
+      # Raster tile templates on GET /config. Empty uses OSM street + Esri satellite.
+      TILE_URL: ${TILE_URL:-}
+      SATELLITE_TILE_URL: ${SATELLITE_TILE_URL:-}
+      # APNs (iOS push). Empty disables APNs; Android still works via ntfy.
+      # To enable iOS push, mount the .p8 key into this service at
+      # /apns/AuthKey.p8 and set APNS_KEY_FILE=/apns/AuthKey.p8.
+      APNS_KEY_FILE: ${APNS_KEY_FILE:-}
+      APNS_KEY_ID: ${APNS_KEY_ID:-}
+      APNS_TEAM_ID: ${APNS_TEAM_ID:-}
+      APNS_TOPIC: ${APNS_TOPIC:-}
+      APNS_PRODUCTION: ${APNS_PRODUCTION:-false}
+      # Optional Twilio SMS for family alerts. Empty disables SMS; in-app
+      # push and WebSocket still work.
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_FROM: ${TWILIO_FROM:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      # Platform admin bootstrap: promotes/creates the first platform admin
+      # and closes open registration (invite codes required).
+      PLATFORM_ADMIN_EMAIL: ${PLATFORM_ADMIN_EMAIL:-}
+      PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD:-}
+      # Directory the admin panel caches the v* GitHub Release APK into.
+      APK_DIR: ${APK_DIR:-/data/apk}
+      APK_GITHUB_REPO: ${APK_GITHUB_REPO:-BigFlubba/OpenHaven}
+      APK_GITHUB_TOKEN: ${APK_GITHUB_TOKEN:-}
+      # Flutter project root used by POST /api/admin/apk/build (only when a
+      # flutter binary is on PATH; production uses the CI-built release APK).
+      FLUTTER_APP_DIR: ${FLUTTER_APP_DIR:-./app}
+      # In-admin "Update server" button: the API proxies to the updater sidecar
+      # below (same shared token). Leave UPDATER_TOKEN empty to disable server
+      # self-update entirely (the default under Portainer — see docs/portainer.md).
+      UPDATER_URL: http://updater:8081
+      UPDATER_TOKEN: ${UPDATER_TOKEN:-}
+      # File where the updater records the deployed git ref; read at runtime so
+      # the admin panel can show which commit is running.
+      DEPLOY_REF_FILE: /data/deploy/deployed-ref
+    volumes:
+      # REPO_DIR must be an ABSOLUTE HOST path under Portainer (e.g.
+      # /srv/openhaven pointing at a git clone). See docs/portainer.md.
+      - ${REPO_DIR:-.}/apk:/data/apk
+      - deploy_meta:/data/deploy
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      # Talks to caddy on edge; reaches postgres/ntfy/updater on internal.
+      - edge
+      - internal
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- \"http://127.0.0.1$${HTTP_ADDR}/healthz\" >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  postgres:
+    image: timescale/timescaledb-ha:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-openhaven}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-openhaven}
+      POSTGRES_DB: ${POSTGRES_DB:-openhaven}
+    volumes:
+      - pgdata:/home/postgres/pgdata/data
+    networks:
+      # Database traffic never touches the edge network.
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    restart: unless-stopped
+    command: serve
+    environment:
+      # Public base URL the app uses to reach ntfy. Production must be https://
+      # on PUSH_ADDRESS (see caddy/Caddyfile.with-push). Local default is
+      # loopback-only so the topic server is not on the public internet.
+      NTFY_BASE_URL: ${NTFY_BASE_URL:-http://127.0.0.1:2586}
+    volumes:
+      - ntfy_cache:/var/cache/ntfy
+      - ntfy_etc:/etc/ntfy
+    expose:
+      - "80"
+    ports:
+      # Loopback-only: not exposed on the main network.
+      - "127.0.0.1:2586:80"
+    networks:
+      # Reached by caddy (Caddyfile.with-push) and the api on the internal
+      # network only.
+      - internal
+
+  # Sidecar that powers the in-admin "Update server" button. Under Portainer
+  # this only works when: (1) UPDATER_TOKEN is set, (2) REPO_DIR is an
+  # absolute host path to a git clone of this repository, and (3) the agent's
+  # host docker socket is reachable (the mount below). Note the updater drives
+  # "docker compose" from the REPO clone — i.e. the repository's
+  # docker-compose.yml — not the Portainer stack definition; see
+  # docs/portainer.md for the recommended update workflow.
+  updater:
+    image: ${OPENHAVEN_UPDATER_IMAGE:-ghcr.io/bigflubba/openhaven-updater}:${OPENHAVEN_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      UPDATER_TOKEN: ${UPDATER_TOKEN:-}
+      REPO_DIR: /repo
+      DATA_DIR: /data
+      # Branch to fast-forward. Empty uses the remote default (origin/HEAD).
+      UPDATE_BRANCH: ${UPDATE_BRANCH:-}
+      # Shared with the api service so it can read the deployed git ref.
+      DEPLOY_REF_FILE: /data/deploy/deployed-ref
+    volumes:
+      # Absolute HOST path to a git clone of the repo (see docs/portainer.md).
+      - ${REPO_DIR:-.}:/repo
+      - /var/run/docker.sock:/var/run/docker.sock
+      - updater_data:/data
+      - deploy_meta:/data/deploy
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      # Internal-only: the api calls the updater on this network; the updater
+      # needs outbound internet (git fetch, image pulls) but nothing reaches
+      # it from the edge network.
+      - internal
+
+networks:
+  # Public-facing network: caddy <-> api only. caddy publishes 80/443 here.
+  edge:
+  # Isolated network: api <-> postgres, ntfy, updater (and caddy, which the
+  # optional Caddyfile.with-push proxies to ntfy). Not `internal: true` —
+  # services still need outbound internet (Let's Encrypt, git fetch, pulls).
+  internal:
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pgdata:
+  ntfy_cache:
+  ntfy_etc:
+  deploy_meta:
+  updater_data:
