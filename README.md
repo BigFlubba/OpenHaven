@@ -705,6 +705,8 @@ v3.0](LICENSE).
 
 ## Acknowledgments
 
+- [OpenFamily](https://github.com/wheresfrank/openfamily) by wheresfrank (AGPL-3.0) —
+  the self-hosted family location tracker OpenHaven is forked from and rebranded.
 - [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors for
   the map data (© ODbL)
 - [flutter_map](https://docs.fleaflet.dev/) and [Leaflet](https://leafletjs.com/)
