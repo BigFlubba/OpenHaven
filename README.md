@@ -154,6 +154,12 @@ server URL in `http://<ip>` form — port 80 is the default, so no port suffix
 is needed (for example `http://192.168.1.20`). If you exposed the API on a
 different port, use `http://<ip>:<port>` instead.
 
+> [!NOTE]
+> **No official store apps.** OpenHaven has never been published on Google
+> Play or the Apple App Store, and none is currently planned — official
+> releases come only from this repo or the openhaven.me website. Why:
+> [docs/mobile-apps.md](docs/mobile-apps.md#official-store-apps-why-are-there-none).
+
 - **Plain HTTP is fine on a trusted LAN.** On the public internet, put TLS in
   front first — see [docs/reverse-proxy.md](docs/reverse-proxy.md).
 - **Push (ntfy):** phones can register for UnifiedPush only once
