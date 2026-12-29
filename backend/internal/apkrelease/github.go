@@ -21,7 +21,10 @@ import (
 )
 
 const (
-	defaultAPI      = "https://api.github.com"
+	defaultAPI = "https://api.github.com"
+	// cachedName is the LOCAL cache filename in APK_DIR only. The remote
+	// asset on v* releases is named after the version (openhaven-v<version>.apk)
+	// and is matched by extension, never by this name.
 	cachedName      = "openhaven-release.apk"
 	metaName        = ".apk-release.json"
 	userAgent       = "openhaven-apk-sync"

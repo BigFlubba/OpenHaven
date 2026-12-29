@@ -32,7 +32,7 @@ func TestLatestInfoPicksHighestSemverWithAPK(t *testing.T) {
 			{
 				TagName: "apk-45",
 				Name:    "Android APK 45",
-				Assets:  []asset{{ID: 45, Name: "openhaven-release.apk", Size: 1}},
+				Assets:  []asset{{ID: 45, Name: "openhaven-a1b2c3d.apk", Size: 1}},
 			},
 			{
 				TagName:     "v0.1.0",
@@ -85,21 +85,21 @@ func TestLatestInfoIgnoresGitHubLatestAPKTag(t *testing.T) {
 			_ = json.NewEncoder(w).Encode(release{
 				TagName: "apk-45",
 				Name:    "Android APK 45",
-				Assets:  []asset{{ID: 45, Name: "openhaven-release.apk", Size: 54_000_000}},
+				Assets:  []asset{{ID: 45, Name: "openhaven-a1b2c3d.apk", Size: 54_000_000}},
 			})
 		case "/repos/acme/openhaven/releases":
 			_ = json.NewEncoder(w).Encode([]release{
 				{
 					TagName: "apk-45",
 					Name:    "Android APK 45",
-					Assets:  []asset{{ID: 45, Name: "openhaven-release.apk", Size: 54_000_000}},
+					Assets:  []asset{{ID: 45, Name: "openhaven-a1b2c3d.apk", Size: 54_000_000}},
 				},
 				{
 					TagName:     "v0.1.0",
 					Name:        "OpenHaven 0.1.0",
 					HTMLURL:     "https://github.com/acme/openhaven/releases/tag/v0.1.0",
 					PublishedAt: published,
-					Assets:      []asset{{ID: 1, Name: "openhaven-release.apk", Size: 18_000_000}},
+					Assets:      []asset{{ID: 1, Name: "openhaven-v0.1.0.apk", Size: 18_000_000}},
 				},
 			})
 		default:
@@ -130,7 +130,7 @@ func TestLatestInfoMissingSemverAPK(t *testing.T) {
 		_ = json.NewEncoder(w).Encode([]release{
 			{
 				TagName: "apk-45",
-				Assets:  []asset{{ID: 45, Name: "openhaven-release.apk"}},
+				Assets:  []asset{{ID: 45, Name: "openhaven-a1b2c3d.apk"}},
 			},
 			{
 				TagName: "v0.1.0",
@@ -202,7 +202,7 @@ func TestLatestInfoPaginatesReleases(t *testing.T) {
 		case "", "1":
 			w.Header().Set("Link", `<http://`+r.Host+`/repos/acme/openhaven/releases?page=2>; rel="next"`)
 			_ = json.NewEncoder(w).Encode([]release{
-				{TagName: "apk-45", Assets: []asset{{ID: 45, Name: "openhaven-release.apk"}}},
+				{TagName: "apk-45", Assets: []asset{{ID: 45, Name: "openhaven-a1b2c3d.apk"}}},
 			})
 		case "2":
 			_ = json.NewEncoder(w).Encode([]release{
@@ -245,7 +245,7 @@ func TestSyncDownloadsAndCaches(t *testing.T) {
 				TagName: "v0.1.0",
 				Assets: []asset{{
 					ID:   42,
-					Name: "openhaven-release.apk",
+					Name: "openhaven-v0.1.0.apk",
 					URL:  "http://" + r.Host + "/assets/42",
 					Size: 4,
 				}},
@@ -309,7 +309,7 @@ func TestSyncRedownloadsWhenAssetChanges(t *testing.T) {
 				TagName: "v0.1.0",
 				Assets: []asset{{
 					ID:   id,
-					Name: "openhaven-release.apk",
+					Name: "openhaven-v0.1.0.apk",
 					URL:  "http://" + r.Host + "/assets/" + strconv.FormatInt(id, 10),
 				}},
 			}})
@@ -438,7 +438,7 @@ func TestParseSemverTag(t *testing.T) {
 func TestPickAPKAsset(t *testing.T) {
 	got, err := pickAPKAsset([]asset{
 		{Name: "notes.txt", ID: 1},
-		{Name: "openhaven-release.apk", ID: 2},
+		{Name: "openhaven-v1.2.0.apk", ID: 2},
 	})
 	if err != nil {
 		t.Fatal(err)
