@@ -188,6 +188,8 @@ This README is the hub; every topic has a page in [`docs/`](docs/):
 - [Family setup](docs/family-setup.md) — the member-facing checklist
 - [Mobile apps](docs/mobile-apps.md) — server URL, map tiles, background
   location, push
+- [iOS app setup](docs/ios-setup.md) — Xcode, simulator, device signing,
+  APNs push
 - [Building](docs/building.md) — repository layout, API without Docker, APK
   signing
 - [Google Play release](docs/google-play-release.md)

@@ -86,6 +86,9 @@ flutter run --dart-define=OPENHAVEN_API_URL=http://localhost
 One generic APK works for every deployment because the app shows a runtime
 server-URL screen when `OPENHAVEN_API_URL` is unset at build time.
 
+iOS-specific setup — Xcode, simulator, device signing, and APNs push — is
+covered in [ios-setup.md](ios-setup.md).
+
 ## Terminology
 
 The shared-location group is called a **family** everywhere. Earlier builds

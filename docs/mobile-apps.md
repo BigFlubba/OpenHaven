@@ -8,7 +8,8 @@ shows a server-config screen and stores the origin you type — one generic APK
 works for every deployment.
 
 To run the app from source (simulator, emulator, or physical device), see
-[building.md](building.md#running-the-app-from-source).
+[building.md](building.md#running-the-app-from-source). iOS-specific setup
+(Xcode, device signing, APNs push): [ios-setup.md](ios-setup.md).
 
 ## Official store apps: why are there none?
 
