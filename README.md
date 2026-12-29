@@ -172,6 +172,7 @@ This README is the hub; every topic has a page in [`docs/`](docs/):
 - [Self-hosting](docs/self-hosting.md) — production checklist, prebuilt GHCR
   images, Android push, map tiles, backups
 - [Synology NAS](docs/synology.md) — Container Manager deployment
+- [Portainer](docs/portainer.md) — deploy as a Portainer stack instead of Docker Compose
 - [Remote access](docs/remote-access.md) — Tailscale, NetBird, Cloudflare Tunnel
 - [Reverse proxy](docs/reverse-proxy.md) — Caddy (bundled), Traefik, nginx
 - [Custom domains](docs/custom-domain.md) — DNS records and certificates

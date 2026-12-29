@@ -48,7 +48,9 @@ docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d
 
 Unreleased commits are available as per-PR dev images
 (`openhaven-api-dev` / `openhaven-updater-dev`, tag `pr-<N>-<sha>`); each PR
-gets a comment with its exact command.
+gets a comment with its exact command. The `-dev` packages are private —
+only the org/repo owner and collaborators can pull them, so run
+`docker login ghcr.io` before pulling.
 
 ## Before `docker compose up`
 
