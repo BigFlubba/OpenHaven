@@ -5,7 +5,8 @@ is enough for a laptop. Use this before you invite a family onto a VPS or NAS
 that is reachable from the internet.
 
 If you'd rather not open ports or buy a domain — Tailscale, NetBird, or
-Cloudflare Tunnel — see [remote-access.md](remote-access.md).
+Cloudflare Tunnel — see [remote-access.md](remote-access.md). Running on a
+Synology NAS? See [synology.md](synology.md).
 
 ## Install from prebuilt images
 
@@ -67,6 +68,11 @@ covered in [custom-domain.md](custom-domain.md). The admin panel's
 **Settings → Custom domain** card runs live DNS and HTTPS checks against your
 setup.
 
+Upgrading an existing install: retain the current `DATABASE_URL`,
+`POSTGRES_USER`, and `POSTGRES_DB` values. The OpenHaven database defaults
+are for fresh installations and do not rename stored data. In-panel updates:
+see [admin-panel.md](admin-panel.md#updating-the-server).
+
 ## Android push (ntfy)
 
 Do **not** publish ntfy on `0.0.0.0:2586`. Current Compose binds loopback only.
@@ -92,8 +98,40 @@ TILE_URL=https://tiles.example.com/{z}/{x}/{y}.png?api_key=xxx
 SATELLITE_TILE_URL=
 ```
 
-The API returns these on `GET /config`. The generic APK does not need a rebuild.
-A key in `TILE_URL` is visible to every phone.
+Templates use `{z}` / `{x}` / `{y}` (the ArcGIS-style satellite template
+swaps `{y}` / `{x}`). The API returns these on `GET /config`. The generic APK
+does not need a rebuild. A key in `TILE_URL` is visible to every phone.
+
+### Host your own tiles
+
+For a fully private map, host your own tiles. The simplest option is
+[tileserver-gl](https://github.com/maptiler/tileserver-gl):
+
+1. Download an OSM extract for your region from
+   [Geofabrik](https://download.geofabrik.de/) or
+   [Protomaps](https://docs.protomaps.com/).
+2. Add a tileserver service:
+
+   ```yaml
+   tiles:
+     image: maptiler/tileserver-gl:latest
+     restart: unless-stopped
+     volumes:
+       - ./tiles/data.mbtiles:/data/data.mbtiles:ro
+     expose:
+       - "80"
+   ```
+
+3. Reverse-proxy it with Caddy:
+
+   ```
+   tiles.example.com {
+       reverse_proxy tiles:80
+   }
+   ```
+
+4. Set `TILE_URL` (and optionally `SATELLITE_TILE_URL`) to your proxied tile
+   template, then reload the stack. The app receives it from `GET /config`.
 
 ## Optional SMS
 
@@ -113,9 +151,7 @@ SMS is configured.
 
 ## Family setup (give this to members)
 
-1. Install the Android APK from the admin **Builds** page (or the GitHub
-   Release).
-2. Enter `https://openhaven.example.com` and Connect.
-3. Create an account (invite code if the server requires one).
-4. Allow **Always** location, notifications, and the battery exemption.
-5. Install **ntfy** so alerts arrive when the app is closed.
+Give members [family-setup.md](family-setup.md): install the APK from the
+[latest release](https://github.com/BigFlubba/OpenHaven/releases/latest),
+enter the server URL, create or join a family, allow **Always** location and
+the battery exemption, and install **ntfy**.
