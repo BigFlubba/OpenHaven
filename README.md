@@ -154,6 +154,16 @@ server URL in `http://<ip>` form — port 80 is the default, so no port suffix
 is needed (for example `http://192.168.1.20`). If you exposed the API on a
 different port, use `http://<ip>:<port>` instead.
 
+> [!NOTE]
+> **No official store apps.** OpenHaven has never been published on Google
+> Play or the Apple App Store, and none is currently planned — official
+> releases come only from this repo or the openhaven.me website. Why:
+> [docs/mobile-apps.md](docs/mobile-apps.md#official-store-apps-why-are-there-none).
+
+- **Sideload the APK.** Follow
+  [docs/sideloading.md](docs/sideloading.md) for Google's current
+  verification steps (unknown-apps permission, Play Protect, and developer
+  verification).
 - **Plain HTTP is fine on a trusted LAN.** On the public internet, put TLS in
   front first — see [docs/reverse-proxy.md](docs/reverse-proxy.md).
 - **Push (ntfy):** phones can register for UnifiedPush only once
@@ -182,6 +192,10 @@ This README is the hub; every topic has a page in [`docs/`](docs/):
 - [Family setup](docs/family-setup.md) — the member-facing checklist
 - [Mobile apps](docs/mobile-apps.md) — server URL, map tiles, background
   location, push
+- [iOS app setup](docs/ios-setup.md) — Xcode, simulator, device signing,
+  APNs push
+- [Sideloading](docs/sideloading.md) — install the APK with Google's
+  verification steps
 - [Building](docs/building.md) — repository layout, API without Docker, APK
   signing
 - [Google Play release](docs/google-play-release.md)
