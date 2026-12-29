@@ -47,8 +47,11 @@ go build ./...         # embeds dist/ into the binary
 The server does **not** build APKs. CI
 ([`.github/workflows/apk.yml`](../.github/workflows/apk.yml)) builds a signed
 release APK on merge to `main` (when `app/` changes) and publishes it as a
-GitHub Release tagged `apk-<run_number>` for testers. Those CI tags are not
-GitHub Latest.
+GitHub Release tagged `apk-<shortsha>`, named after the commit it was built
+from, for testers. Those CI tags are not GitHub Latest. Release-please
+release commits (`chore: release X.Y.Z`) are skipped by `apk.yml`, so a
+public `v*` release carries exactly one APK: `openhaven-v<version>.apk`,
+attached by `release-please.yml`.
 
 ### Signing
 

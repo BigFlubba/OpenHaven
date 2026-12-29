@@ -73,10 +73,13 @@ jobs:
             -d "{\"ref\":\"main\",\"inputs\":{\"tag\":\"${version}\",\"publish_latest\":true}}"
 
   # Builds the signed release APK from the release commit and attaches it to
-  # the v* release cut by the release-please job above. GITHUB_TOKEN-created
-  # releases do not trigger other workflows, so the asset must be attached
-  # from within this same run. This job is not a required status check: when
-  # no release was cut it is skipped, and a skipped job reports Success.
+  # the v* release cut by the release-please job above, named after the
+  # version: openhaven-<tag>.apk (v1.2.0 -> openhaven-v1.2.0.apk). apk.yml
+  # skips release commits, so this is the only APK a public release carries.
+  # GITHUB_TOKEN-created releases do not trigger other workflows, so the
+  # asset must be attached from within this same run. This job is not a
+  # required status check: when no release was cut it is skipped, and a
+  # skipped job reports Success.
   release-apk:
     needs: release-please
     if: needs.release-please.outputs.releases_created == 'true'
@@ -146,15 +149,18 @@ jobs:
             -o releases.json
           release_id=$(jq -r '([.[] | select(.tag_name | startswith("v"))][0].id) // empty' releases.json)
           tag_name=$(jq -r '([.[] | select(.tag_name | startswith("v"))][0].tag_name) // empty' releases.json)
-          asset_id=$(jq -r '[.[] | select(.tag_name | startswith("v"))][0] | (.assets // []) | map(select(.name == "openhaven-release.apk")) | .[0].id // empty' releases.json)
           if [ -z "$release_id" ]; then
             echo "No v* release found after the release cut; aborting" >&2
             exit 1
           fi
           echo "New release: ${tag_name} (id ${release_id})"
+          # Public release APKs are named after the version: the v1.2.0 tag
+          # produces openhaven-v1.2.0.apk (not openhaven-release.apk).
+          asset_name="openhaven-${tag_name}.apk"
+          asset_id=$(jq -r --arg name "$asset_name" '[.[] | select(.tag_name | startswith("v"))][0] | (.assets // []) | map(select(.name == $name)) | .[0].id // empty' releases.json)
           # Idempotent: replace an asset a previous attempt may have left.
           if [ -n "$asset_id" ]; then
-            echo "Asset openhaven-release.apk already present (id ${asset_id}); replacing"
+            echo "Asset ${asset_name} already present (id ${asset_id}); replacing"
             curl -sf -X DELETE \
               -H "Authorization: Bearer ${GH_TOKEN}" \
               -H "Accept: application/vnd.github+json" \
@@ -169,7 +175,7 @@ jobs:
             -H "Accept: application/vnd.github+json" \
             -H "Content-Type: application/octet-stream" \
             --data-binary @openhaven-release.apk \
-            "https://uploads.github.com/repos/${{ github.repository }}/releases/${release_id}/assets?name=openhaven-release.apk" \
+            "https://uploads.github.com/repos/${{ github.repository }}/releases/${release_id}/assets?name=${asset_name}" \
             -o asset.json
-          echo "Attached openhaven-release.apk to ${tag_name}"
+          echo "Attached ${asset_name} to ${tag_name}"
           jq -r '"Asset id: \(.id), state: \(.state)"' asset.json

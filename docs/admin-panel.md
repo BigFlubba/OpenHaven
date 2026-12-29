@@ -60,11 +60,13 @@ spaces and dashes (`ab12-cd34` matches `AB12CD34`).
 
 ## APK builds
 
-Public `v*` GitHub Releases ship the signed Android APK asset
-(`openhaven-release.apk`) — download it from the
+Public `v*` GitHub Releases ship the signed Android APK asset named after
+the version (`openhaven-v<version>.apk`, for example `openhaven-v1.2.0.apk`)
+— download it from the
 [latest release](https://github.com/BigFlubba/OpenHaven/releases/latest).
-The `apk-*` CI releases are prereleases: dev and tester builds that are
-never marked Latest and are not the supported install path.
+The `apk-*` CI releases are prereleases: dev and tester builds named after
+their commit (`openhaven-<shortsha>.apk`) that are never marked Latest and
+are not the supported install path.
 
 The server does **not** build APKs. The admin **Download** button follows the
 latest user-facing `v*` semver GitHub Release that has an `.apk` asset and

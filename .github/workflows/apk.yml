@@ -1,15 +1,24 @@
 name: Build Android APK and Play bundle
 
-# Builds a signed release APK on merges that touch the Flutter app (and on
-# manual dispatch) and publishes it as a GitHub Release tagged apk-<run_number>
+# Builds a signed tester APK on merges that touch the Flutter app (and on
+# manual dispatch) and publishes it as a GitHub Release tagged apk-<shortsha>
 # for testers. Those CI tags are prereleases and never GitHub Latest
 # (prerelease: true, make_latest: false), so dev/tester builds stay out of
 # the public channel.
 #
+# Tester releases are named after the commit they were built from: tag
+# apk-<shortsha>, title "Android APK <shortsha>", asset
+# openhaven-<shortsha>. Re-dispatching the same commit updates that release
+# in place (overwrite_files: true).
+#
+# Public v* releases carry openhaven-v<version>.apk, attached by
+# release-please.yml from the release commit. When the head commit of a push
+# is a release-please release commit ("chore: release X.Y.Z (#N)"), this
+# workflow skips its build steps entirely so a public release produces
+# exactly one APK. The APK is not committed to the repository.
+#
 # Families and the admin Download button follow the latest user-facing v*
-# semver GitHub Release (for example v0.1.0), not this apk-* firehose. The
-# signed release APK for public v* releases is attached by release-please.yml
-# (asset openhaven-release.apk). The APK is not committed to the repository.
+# semver GitHub Release (for example v0.1.0), not this apk-* firehose.
 #
 # Signing (required — debug-signed APKs cannot update each other across CI runs):
 #   ANDROID_KEYSTORE_BASE64    base64-encoded upload-keystore.jks
@@ -36,6 +45,26 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Release-please squash merges land on main as "chore: release X.Y.Z
+      # (#N)" and touch app/**, which triggers this workflow and would build
+      # a second APK for the same release. Detect that here and skip the
+      # build/publish steps; release-please.yml attaches the public APK from
+      # the same commit instead. workflow_dispatch has no head_commit, so it
+      # always builds (is_release=false).
+      - name: Detect release commit
+        id: check-release
+        env:
+          SUBJECT: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          if printf '%s' "${SUBJECT:-}" | grep -qE '^chore(\(main\))?: release [0-9]'; then
+            echo "is_release=true" >> "$GITHUB_OUTPUT"
+            echo "Head commit is a release commit; release-please.yml builds the public APK. Skipping tester build."
+          else
+            echo "is_release=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "shortsha=${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java 17
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -70,14 +99,17 @@ jobs:
           } > app/android/key.properties
 
       - name: Build release APK
+        if: steps.check-release.outputs.is_release != 'true'
         working-directory: app
         run: flutter build apk --release --build-number=${{ github.run_number }}
 
       - name: Build Google Play App Bundle
+        if: steps.check-release.outputs.is_release != 'true'
         working-directory: app
         run: flutter build appbundle --release --build-number=${{ github.run_number }}
 
       - name: Keep Google Play bundle for manual upload
+        if: steps.check-release.outputs.is_release != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: openhaven-play-bundle-${{ github.run_number }}
@@ -85,20 +117,23 @@ jobs:
           if-no-files-found: error
 
       - name: Stage APK
+        if: steps.check-release.outputs.is_release != 'true'
         run: |
           set -euo pipefail
+          SHORTSHA="${{ steps.check-release.outputs.shortsha }}"
           APK=$(find app/build/app/outputs -name 'app-release.apk' -print -quit)
           test -n "$APK" || { echo "APK not found after build" >&2; exit 1; }
-          cp "$APK" openhaven-release.apk
-          echo "Staged $APK -> openhaven-release.apk"
-          ls -lh openhaven-release.apk
+          cp "$APK" "openhaven-${SHORTSHA}.apk"
+          echo "Staged $APK -> openhaven-${SHORTSHA}.apk"
+          ls -lh "openhaven-${SHORTSHA}.apk"
 
       - name: Publish GitHub Release
+        if: steps.check-release.outputs.is_release != 'true'
         uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
-          tag_name: apk-${{ github.run_number }}
-          name: Android APK ${{ github.run_number }}
-          files: openhaven-release.apk
+          tag_name: apk-${{ steps.check-release.outputs.shortsha }}
+          name: Android APK ${{ steps.check-release.outputs.shortsha }}
+          files: openhaven-${{ steps.check-release.outputs.shortsha }}.apk
           fail_on_unmatched_files: true
           overwrite_files: true
           prerelease: true
@@ -107,4 +142,4 @@ jobs:
             Dev/tester APK built from ${{ github.sha }}.
             versionCode ${{ github.run_number }}.
             Prerelease: dev builds stay out of the public Latest channel.
-            Public v* releases carry the release APK (openhaven-release.apk).
+            Public v* releases carry the release APK (openhaven-v<version>.apk).
