@@ -160,12 +160,16 @@ jobs:
               -H "Accept: application/vnd.github+json" \
               "${GITHUB_API_URL}/repos/${{ github.repository }}/releases/assets/${asset_id}"
           fi
+          # Asset uploads live on uploads.github.com, NOT api.github.com —
+          # the api.github.com releases/{id}/assets path returns 404 even for
+          # a valid release id (verified live on v1.2.0; the release object's
+          # own upload_url points at uploads.github.com).
           curl -sf -X POST \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
             -H "Content-Type: application/octet-stream" \
             --data-binary @openhaven-release.apk \
-            "${GITHUB_API_URL}/repos/${{ github.repository }}/releases/${release_id}/assets?name=openhaven-release.apk" \
+            "https://uploads.github.com/repos/${{ github.repository }}/releases/${release_id}/assets?name=openhaven-release.apk" \
             -o asset.json
           echo "Attached openhaven-release.apk to ${tag_name}"
           jq -r '"Asset id: \(.id), state: \(.state)"' asset.json
