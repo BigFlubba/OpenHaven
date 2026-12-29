@@ -39,15 +39,12 @@ chores) that currently ranks first in GitHub search for the same name.
 
 ![OpenHaven — keep your family close without giving up your privacy](assets/brand/openhaven/openhaven-social-card.png)
 
-```
-┌──────────┐   ┌──────────┐   ┌──────────────────────────────┐
-│  Caddy   │──▶│  Go API  │──▶│  PostgreSQL + PostGIS        │
-│  (TLS)   │   │ (REST+WS)│   │  + TimescaleDB (history)     │
-└──────────┘   └────┬─────┘   └──────────────────────────────┘
-                    │
-              ┌─────▼─────┐
-              │   ntfy    │  Android UnifiedPush — no Google
-              └───────────┘
+```mermaid
+flowchart LR
+    D["Family devices / web"] --> RP["Reverse Proxy (TLS)"]
+    RP --> API["Go API (REST + WebSocket)"]
+    API --> DB[("PostgreSQL + PostGIS + TimescaleDB")]
+    API --> NTFY["ntfy - UnifiedPush"]
 ```
 
 ## Table of contents
