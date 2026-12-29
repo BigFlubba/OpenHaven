@@ -48,20 +48,11 @@ flowchart LR
 
 - [Why self-host this](#why-self-host-this)
 - [Features](#features)
-- [Compared to](#compared-to)
 - [Quick start](#quick-start)
-- [Family setup](#family-setup)
-- [Mobile apps](#mobile-apps)
-- [Web admin panel](#web-admin-panel)
-- [Self-hosting map tiles](#self-hosting-map-tiles)
-- [Run on a Synology NAS](#run-on-a-synology-nas)
-- [Configuration](#configuration)
-- [Security](#security)
-- [API reference](#api-reference)
-- [Development](#development)
-- [Roadmap](#roadmap)
+- [Documentation](#documentation)
 - [Contributing](#contributing)
 - [License](#license)
+- [Acknowledgments](#acknowledgments)
 
 ## Why self-host this
 
@@ -71,12 +62,10 @@ monetize the result. OpenHaven is the opposite posture:
 - **You own the data.** Locations, places, and history live in your Postgres.
 - **Android push is self-hosted.** [UnifiedPush](https://unifiedpush.org/) via
   [ntfy](https://ntfy.sh/) — no Firebase, no Google account on the phone.
-- **Maps are OpenStreetMap, not Google.** The app renders OSM tiles with
-  [flutter_map](https://docs.fleaflet.dev/); the admin panel uses
-  [Leaflet](https://leafletjs.com/). There is no Google Maps SDK and no
-  Google Places. Named places live in your Postgres. Point the app at your
-  own tile server so pan/zoom does not even hit the public OSM or Esri
-  endpoints.
+- **Maps are OpenStreetMap, not Google.** No Google Maps SDK, no Google
+  Places. Point the app at your own tile server so pan/zoom does not even
+  hit the public OSM or Esri endpoints — see
+  [docs/self-hosting.md](docs/self-hosting.md#map-tiles).
 - **iOS push is honest.** Apple requires APNs. Payloads carry no coordinates;
   the app fetches the real content from *your* server over TLS.
 
@@ -85,99 +74,28 @@ who share a home, not for vehicles, tools, or public sharing.
 
 ## Features
 
-### Live map
+- **Live map** — full-bleed OpenStreetMap updated over a WebSocket, member
+  bubbles with avatars and status rings, zoom-aware clustering, and an
+  optional satellite layer. No Google Maps, no Mapbox, no Google Places.
+- **Places and geofences** — named places with per-place radius and
+  arrive/leave alerts, server-side geofencing with debounce, role-gated
+  editing, and drop-a-pin saving.
+- **Safety** — SOS (tap or press-and-hold countdown with slide-to-cancel),
+  Help, and Check in; emergency contacts; optional Twilio SMS; a public
+  24-hour share page for alerts.
+- **History** — per-member day view (map trail plus visit timeline), 90-day
+  retention via TimescaleDB, and a kept last-known position for inactive
+  members.
+- **Families and accounts** — invite codes, admin/member/child roles, private
+  avatars, a location-sharing toggle, and optional biometric unlock.
+- **Push and background location** — ntfy/UnifiedPush on Android and APNs on
+  iOS; a foreground service that survives reboot and OEM battery killers; one
+  generic APK for every deployment.
+- **Web admin panel** — a platform-admin view of every family, account
+  management, invite codes, APK download, and in-panel server updates.
 
-- Full-bleed **OpenStreetMap**, updated over a WebSocket —
-  [flutter_map](https://docs.fleaflet.dev/) on the phone,
-  [Leaflet](https://leafletjs.com/) in the admin panel. No Google Maps, no
-  Mapbox, no Google Places
-- Member bubbles with photo avatars, per-person color rings, battery, and
-  last-seen time
-- Status rings for live, low battery, GPS trouble, stopped, and error
-- Driving and cycling badges on the live map; Home / Work / Gym on the
-  history timeline
-- Zoom-aware clustering with tap-to-fan-out when people overlap
-- Street (OSM) and optional satellite layers
-- Approximate-location zone when GPS accuracy is poor
-- A dedicated **People** roster (live status, invite, tap through to a
-  member profile)
-
-### Places and geofences
-
-- Named places you save (Home, School, Work, Gym, or custom) — stored on
-  your server, not looked up from Google Places
-- Per-place radius and arrive / leave alerts
-- Server-side geofencing with a 60-second debounce so jitter at the boundary
-  does not spam notifications
-- Role-gated: children can see places, only admins and members can edit them
-- Save a place by dropping a pin on the map
-
-### Safety
-
-- **SOS** — tap to send, or press-and-hold for a discreet 10-second countdown
-  with slide-to-cancel; practice mode; “I'm safe” follow-up
-- **Help** — a non-emergency ping to the family only (no emergency contacts)
-- **Check in** — “I'm here” with an optional note
-- Emergency contacts who receive SOS even without the app (shown only when SMS is configured)
-- Optional Twilio SMS from admin Settings or `TWILIO_*`; in-app push and WebSocket still work without it
-- A public 24-hour share page for an alert (token in the SMS, no login)
-
-### History
-
-- Per-member day view: map trail plus a visit timeline
-- Named place stays, unnamed dwells, and in-transit segments
-- Save an unnamed stop as a family place
-- 90-day retention (TimescaleDB); last-known position is kept so inactive
-  members stay on the map
-
-### Families and accounts
-
-- Create a family or join with an invite code
-- Roles: **admin**, **member**, **child**
-- Invite codes (8-character, Crockford alphabet, default 7-day / single-use)
-- Rename the family, change roles, leave (last admin cannot leave)
-- Profile name, phone, and a private avatar (never a public URL)
-- Location-sharing toggle: this device stops reporting when you turn it off
-- Optional biometric unlock (Face ID / Touch ID / Android biometrics) on
-  cold start and return-to-foreground
-
-### Push and background location
-
-- Android: foreground service with a persistent notification; restarts after
-  reboot; battery-optimization exemption prompt so OEM killers do not stale
-  the fix
-- iOS: `location` background mode
-- Tracking starts after login and stops on logout
-- ntfy / UnifiedPush on Android; APNs on iOS
-- One generic APK for every deployment — first launch asks for the server URL
-
-### Web admin panel
-
-Served by the API at `/admin` (embedded in the Go binary). A **platform
-admin** — distinct from a family admin — can:
-
-- Watch a live map of every family and member
-- Browse per-member day history
-- Create, rename, and delete families; move people between them
-- Manage every account (including people with no family): create users,
-  assign families, change roles, reset passwords
-- Generate invite codes for any family
-- Download the Android APK
-- Jump with a ⌘K command menu
-
-Setting `PLATFORM_ADMIN_EMAIL` also **closes open registration**: new users
-need a valid invite code.
-
-## Compared to
-
-| | OpenHaven | Life360-class apps | [OwnTracks](https://owntracks.org/) | [Traccar](https://www.traccar.org/) | [Dawarich](https://dawarich.app/) |
-|---|---|---|---|---|---|
-| Self-hosted | Yes | No | Yes | Yes | Yes |
-| Family map + SOS | Yes | Yes | No | Weak | No |
-| Geofence UI | Yes | Yes | Limited | Yes (fleet) | No |
-| Location history | 90-day trail | Vendor cloud | Recorder | Yes | Timeline-first |
-| Android without Google | UnifiedPush / ntfy | FCM | MQTT | Optional | N/A |
-| Built for | Families | Families (cloud) | Recorders | Fleets | Personal timeline |
+Full details: [docs/features.md](docs/features.md) and
+[docs/admin-panel.md](docs/admin-panel.md).
 
 ## Quick start
 
@@ -185,46 +103,25 @@ No domain or certificate is required to get started: Caddy serves plain HTTP
 on port **80** (`SITE_ADDRESS=:80` is the default), so the whole stack works
 on an IP address from the first `docker compose up`.
 
-### Prerequisites
-
-- Docker and Docker Compose
-- Go 1.25+ only if you run the API outside Docker
-- Flutter 3.x only if you build the app yourself
+**Prerequisites:** Docker and Docker Compose. Go 1.25+ is only needed to run
+the API outside Docker; Flutter 3.x only to build the app yourself.
 
 ### 1. Start the stack
 
 ```bash
 cp .env.example .env
 # Set a strong POSTGRES_PASSWORD and JWT_SECRET
-```
-
-Then either build locally (the default path):
-
-```bash
 docker compose up -d --build
 ```
 
-…or skip the local build and run the prebuilt images from GHCR:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.ghcr.yml pull
-docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d
-```
-
-The GHCR override pulls `ghcr.io/bigflubba/openhaven-api` and
-`openhaven-updater` (default tag `latest`). Tag pinning and how updates work
-on a prebuilt install: [docs/self-hosting.md](docs/self-hosting.md#install-from-prebuilt-images).
-
-Existing deployments should retain their current `DATABASE_URL`,
-`POSTGRES_USER`, and `POSTGRES_DB` values during the upgrade. The OpenHaven
-database defaults are for fresh installations and do not rename stored data.
+To skip the local build and run the prebuilt GHCR images instead, see
+[docs/self-hosting.md](docs/self-hosting.md#install-from-prebuilt-images).
 
 The stack is reachable on the server at `http://localhost` and from any other
 machine on the network at `http://<server-ip>`:
 
 ```bash
 curl http://localhost/healthz        # on the server itself
-curl http://192.168.1.20/healthz     # from elsewhere — use your server's IP
 # {"status":"ok"}
 ```
 
@@ -245,458 +142,70 @@ curl -X POST http://localhost/auth/login \
 
 For a managed server (invite-only registration and the admin panel), set
 `PLATFORM_ADMIN_EMAIL` and `PLATFORM_ADMIN_PASSWORD` in `.env` before the
-first start. See [Web admin panel](#web-admin-panel).
+first start. See [docs/admin-panel.md](docs/admin-panel.md).
 
 ### 3. Point the app at your server
 
 Download the Android APK from the
 [latest release](https://github.com/BigFlubba/OpenHaven/releases/latest) (or
 the admin panel's **Builds** page), or run from source (see
-[Mobile apps](#mobile-apps)). On first launch, enter your server URL in
-`http://<ip>` form — port 80 is the default, so no port suffix is needed
-(for example `http://192.168.1.20`). If you exposed the API on a different
-port, use `http://<ip>:<port>` instead.
+[docs/mobile-apps.md](docs/mobile-apps.md)). On first launch, enter your
+server URL in `http://<ip>` form — port 80 is the default, so no port suffix
+is needed (for example `http://192.168.1.20`). If you exposed the API on a
+different port, use `http://<ip>:<port>` instead.
 
-Notes for IP-based setups:
-
-- **Plain HTTP is fine on a trusted LAN.** The default `APP_ENV=development`
-  allows it. On the public internet, put TLS in front first.
-- **Push (ntfy):** the `.env` default binds ntfy to loopback only
-  (`NTFY_BASE_URL=http://localhost:2586`). Phones on other devices cannot
-  register for UnifiedPush until `NTFY_BASE_URL` points at an address they
-  can reach. iOS push (APNs) needs TLS regardless.
-- **TLS, custom domains, and other reverse proxies** (Traefik, nginx): see
-  [docs/reverse-proxy.md](docs/reverse-proxy.md).
+- **Plain HTTP is fine on a trusted LAN.** On the public internet, put TLS in
+  front first — see [docs/reverse-proxy.md](docs/reverse-proxy.md).
+- **Push (ntfy):** phones can register for UnifiedPush only once
+  `NTFY_BASE_URL` points at an address they can reach — see
+  [docs/self-hosting.md](docs/self-hosting.md#android-push-ntfy).
 
 Public internet deployments: follow [docs/self-hosting.md](docs/self-hosting.md)
 before you invite anyone.
 
-## Family setup
-
-1. Download the Android APK from the
-   [latest release](https://github.com/BigFlubba/OpenHaven/releases/latest)
-   (or the admin **Builds** page).
-2. Enter your server URL (for example `https://openhaven.example.com`).
-3. Create or join a family (invite code if the operator closed registration).
-4. Allow **Always** location and notifications. On Android, grant the battery
-   exemption under Settings → Background updates.
-5. Install [ntfy](https://ntfy.sh/) so SOS, geofence, and check-in alerts
-   arrive when OpenHaven is closed.
-
-Privacy details: [PRIVACY.md](PRIVACY.md).
-Operator hardening: [docs/self-hosting.md](docs/self-hosting.md).
-
-## Mobile apps
-
-The Flutter app (`app/`) covers Android and iOS: onboarding, the live map,
-places, safety, history, and foreground + background location reporting.
-
-```bash
-cd app
-flutter create .        # generates missing platform scaffolding
-flutter pub get
-flutter run --dart-define=OPENHAVEN_API_URL=http://localhost
-```
-
-| Target | `OPENHAVEN_API_URL` |
-|---|---|
-| iOS simulator | `http://localhost` |
-| Android emulator | `http://10.0.2.2` (host loopback from inside the emulator) |
-| Physical device | `http://<your-LAN-IP>` (e.g. `http://192.168.1.20`) |
-
-A release APK does not need a dart-define. If the URL is unset, the app
-shows a server-config screen and stores the origin you type.
-
-### Map tiles
-
-The map is **OpenStreetMap** throughout. The phone uses
-[flutter_map](https://docs.fleaflet.dev/); the admin panel uses
-[Leaflet](https://leafletjs.com/). Neither Google Maps nor Google Places is
-in the stack.
-
-By default the street layer is the public OSM tile server. The optional
-satellite layer defaults to Esri World Imagery (still not Google). Both
-receive the map viewport on every pan/zoom.
-
-Operators override that without rebuilding the APK by setting `TILE_URL` and
-`SATELLITE_TILE_URL` in `.env`; the server returns both on `GET /config`.
-Templates use `{z}` / `{x}` / `{y}` (the ArcGIS-style satellite template
-swaps `{y}` / `{x}`). See [docs/self-hosting.md](docs/self-hosting.md).
-
-### Background location
-
-Tracking uses a vendored, patched
-[`background_locator_2`](https://pub.dev/packages/background_locator_2)
-(upstream is unmaintained; the copy in `app/packages/` drops jcenter and
-builds on Gradle 8).
-
-- **Android:** a foreground service keeps reporting when the app is
-  backgrounded or killed, and after reboot. Settings → **Background updates**
-  opens the battery-optimization exemption screen — needed on many OEMs.
-- **iOS:** the `location` background mode keeps updates flowing while
-  backgrounded. “Always” authorization is required.
-- Credentials are mirrored to `shared_preferences` so the background isolate
-  (which cannot reach secure storage) can authenticate. See [Security](#security).
-
-### Push
-
-- **Android:** install [ntfy](https://ntfy.sh/) (or another UnifiedPush
-  distributor). The API advertises `NTFY_BASE_URL` on `GET /config` so the
-  generic APK can register without a rebuild.
-- **iOS:** APNs. Requires an Apple Developer account and an auth key — see
-  [Configuration](#configuration). Payloads do not include coordinates.
-
-## Web admin panel
-
-The backend serves the panel at `/admin`. The Vite + React + Leaflet SPA is
-embedded with `go:embed`; no separate web server.
-
-### Grant platform-admin access
-
-Platform admin is a per-user flag (`users.platform_admin`), not family admin.
-There is no self-service signup for it.
-
-1. Set `PLATFORM_ADMIN_EMAIL` and `PLATFORM_ADMIN_PASSWORD` in `.env`.
-2. Start the API. On startup it creates that account if needed, marks it
-   `platform_admin`, and creates a family for it. If the account already
-   exists, it is promoted (idempotent — safe to leave set).
-
-Setting `PLATFORM_ADMIN_EMAIL` **closes open registration**.
-
-### Use it
-
-1. `docker compose up -d --build` and open `https://<your-host>/admin`.
-2. Log in with the platform-admin account (same `/auth/login` flow, including
-   TOTP if enabled on the account).
-3. **Dashboard** — live map of every family (color rings, status dots,
-   movement badges, Home / School / Work pins) over `/api/admin/ws`.
-   **History** — one day's trail and visits for any member.
-   **Families** — create / rename / delete, move members, invite codes.
-   **Users** — every account, including people with no family; create,
-   assign, change role, reset password.
-   **APK** — download the Android APK.
-   **Settings** — your account (name, password, photo), this server, and
-   server updates (see [Updating the server](#updating-the-server)).
-
-### Invite codes
-
-When registration is closed, a new user must present a valid invite. Each
-code is bound to a family and role (admin / member / child), default 7-day
-expiry, single use.
-
-Codes are 8-character strings from a Crockford-style alphabet (ambiguous
-`0`/`O` and `1`/`I`/`L` removed). They are case-insensitive and tolerate
-spaces and dashes (`ab12-cd34` matches `AB12CD34`).
-
-- Family admins generate codes in the app (`POST /family/invites`).
-- Platform admins generate codes for any family from **Families**.
-- Register with `invite_code`, or join later with `POST /family/join`.
-
-### APK builds
-
-Public `v*` GitHub Releases ship the signed Android APK asset
-(`openhaven-release.apk`) — download it from the
-[latest release](https://github.com/BigFlubba/OpenHaven/releases/latest).
-The `apk-*` CI releases are prereleases: dev and tester builds that are
-never marked Latest and are not the supported install path.
-
-The server does **not** build APKs. The admin **Download** button follows the
-latest user-facing `v*` semver GitHub Release that has an `.apk` asset and
-caches it in `APK_DIR`. It does not use the `apk-*` CI firehose.
-
-Public GitHub Releases do not need a token. Set `APK_GITHUB_TOKEN` in
-`.env` only if you fetch from a private fork or hit GitHub's
-unauthenticated rate limit, then recreate the API container.
-
-One generic APK works for every deployment because of the runtime server URL
-screen.
-
-For CI build details, signing keystores, and `versionCode`/`versionName`
-rules, see [docs/building.md](docs/building.md#building-the-android-apk).
-
-### Updating the server
-
-The admin **Settings → Server updates** card shows the commit the server is
-running and whether a newer commit exists upstream, with an **Update now**
-button that pulls the latest code and rebuilds/recreates changed containers —
-no shell access required.
-
-The button is powered by the `updater` sidecar (docker-compose service), which
-mounts the compose project directory and the Docker socket and runs
-`git fetch`, checks out the remote default branch (or `UPDATE_BRANCH`),
-fast-forwards it with `--ff-only`, then `docker compose up -d --build` on
-behalf of the API, which cannot update itself from inside its own container.
-
-To enable it, set a long random shared token in `.env`:
-
-```bash
-UPDATER_TOKEN=$(openssl rand -hex 32)
-```
-
-then `docker compose up -d --build` once more (this builds the sidecar). The
-token must be identical on both sides; compose wires it to both services.
-Leave it empty to disable self-update entirely — the card still reports
-versions and tells you the manual commands. The updater listens only on the
-internal Docker network (no published ports) and rejects every request without
-the token.
-
-Notes:
-
-- **Security:** mounting `/var/run/docker.sock` is root-equivalent host access.
-  That is inherent to in-panel updates; the sidecar is internal-only,
-  token-gated, runs exactly two fixed commands, and update triggers are
-  audit-logged as `admin.update_apply`.
-- The updater always deploys the remote default branch (usually `main`), even
-  if the clone was left on a feature branch whose remote copy was deleted
-  after merge. Override with `UPDATE_BRANCH` if you deploy something else.
-- Local changes in the clone make checkout or `git merge --ff-only` fail
-  loudly rather than silently clobbering them; resolve and re-run the button.
-- If the sidecar's own image changed, its container may be recreated mid-run;
-  the card then reports the run as *interrupted*. Verify container health and
-  press the button again.
-- Without the sidecar enabled you can always update manually:
-  `git checkout main && git pull --ff-only origin main && docker compose up -d --build`.
-- Running from the prebuilt GHCR images (the `docker-compose.ghcr.yml`
-  override)? The button rebuilds from source and does not use the override;
-  see [docs/self-hosting.md](docs/self-hosting.md#install-from-prebuilt-images)
-  for the manual pull-based update flow.
-
-## Self-hosting map tiles
-
-For a fully private map, host your own tiles. The simplest option is
-[tileserver-gl](https://github.com/maptiler/tileserver-gl):
-
-1. Download an OSM extract for your region from
-   [Geofabrik](https://download.geofabrik.de/) or
-   [Protomaps](https://docs.protomaps.com/).
-2. Add a tileserver service:
-
-   ```yaml
-   tiles:
-     image: maptiler/tileserver-gl:latest
-     restart: unless-stopped
-     volumes:
-       - ./tiles/data.mbtiles:/data/data.mbtiles:ro
-     expose:
-       - "80"
-   ```
-
-3. Reverse-proxy it with Caddy:
-
-   ```
-   tiles.example.com {
-       reverse_proxy tiles:80
-   }
-   ```
-
-4. Set `TILE_URL` (and optionally `SATELLITE_TILE_URL`) to your proxied tile
-   template, then reload the stack. The app receives it from `GET /config`.
-
-## Run on a Synology NAS
-
-1. **Requirements:** an x86_64 model with **Container Manager** (Docker) and
-   **4 GB+ RAM** (Postgres + TimescaleDB is the main consumer).
-2. Copy this repo to the NAS (`git clone` or a shared folder).
-3. In Container Manager → **Project**, point at `docker-compose.yml`, or SSH:
-
-   ```bash
-   cd /path/to/openhaven
-   cp .env.example .env   # set strong secrets
-   docker compose up -d --build
-   ```
-
-4. **Storage:** the `pgdata` volume holds all data. Put it on a volume with
-   snapshots, and schedule `pg_dump`.
-5. **Remote access:** do **not** expose ports publicly if you can avoid it.
-   Use Tailscale or WireGuard, then set
-   `SITE_ADDRESS=openhaven.<your-tailnet>.ts.net` so Caddy gets a real
-   certificate. For a public domain, set `SITE_ADDRESS=openhaven.example.com`
-   and open 80/443.
-6. **ntfy / UnifiedPush:** set `PUSH_ADDRESS` and `NTFY_BASE_URL` so Android
-   push works over TLS. `PUSH_ADDRESS` alone does not enable TLS — add a
-   Caddy site block for ntfy (commented example in `caddy/Caddyfile`).
-   Install the [ntfy Android app](https://ntfy.sh/) on family devices.
-
-## Configuration
-
-### Backend
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `HTTP_ADDR` | `:8080` | API listen address |
-| `DATABASE_URL` | local dev URL | PostgreSQL connection string |
-| `POSTGRES_USER` / `POSTGRES_DB` | `openhaven` | Database identity for fresh Compose installs |
-| `JWT_SECRET` | `change-me-in-production` | JWT signing secret (**set this**) |
-| `ACCESS_TOKEN_TTL` | `15m` | Access token lifetime |
-| `REFRESH_TOKEN_TTL` | `720h` | Refresh token lifetime |
-| `ALLOWED_ORIGIN` | *(empty)* | CORS origin |
-| `APP_ENV` | `development` | `production` fails fast on insecure defaults |
-| `TLS_CERT_FILE` / `TLS_KEY_FILE` | *(empty)* | Direct HTTPS (Caddy is the usual path) |
-| `TLS_BEHIND_PROXY` | `false` | `true` when a reverse proxy terminates TLS |
-| `INSECURE_HTTP` | `false` | Opt-out of TLS (trusted private networks only) |
-| `VERBOSE_PUSH` | `false` | Include the user's name in push payloads |
-| `NTFY_BASE_URL` | *(empty)* | Public ntfy origin advertised on `GET /config` |
-| `TILE_URL` | OSM public tiles | Street `{z}/{x}/{y}` template on `GET /config` |
-| `SATELLITE_TILE_URL` | Esri public tiles | Satellite template on `GET /config` |
-| `PLATFORM_ADMIN_EMAIL` | *(empty)* | First platform admin; also closes open registration |
-| `PLATFORM_ADMIN_PASSWORD` | *(empty)* | Password for the auto-created admin account |
-| `APNS_KEY_FILE` | *(empty)* | APNs `.p8` key (empty disables APNs) |
-| `APNS_KEY_ID` / `APNS_TEAM_ID` / `APNS_TOPIC` | *(empty)* | APNs identifiers |
-| `APNS_PRODUCTION` | `false` | Use the APNs production endpoint |
-| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM` | *(empty)* | Optional SMS; empty keeps alerts in-app |
-| `PUBLIC_BASE_URL` | *(empty)* | HTTPS origin for SMS share links |
-| `APK_DIR` | `/data/apk` | Directory that caches the GitHub Release APK |
-| `APK_GITHUB_REPO` | *(empty)* | GitHub `owner/name` whose latest v* semver Release holds the APK |
-| `APK_GITHUB_TOKEN` | *(empty)* | Optional PAT to fetch the APK (needed for a private fork; Contents: Read) |
-
-### Flutter app (`--dart-define`)
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `OPENHAVEN_API_URL` | *(empty)* | Backend base URL (runtime screen if unset) |
-| `OPENHAVEN_NOMINATIM_URL` | *(empty)* | Optional Nominatim endpoint for address search |
-| `OPENHAVEN_APP_VERSION` | `0.1.0` | Version reported when registering this device |
-
-## Security
-
-- Passwords are hashed with **Argon2id**. TOTP is verified at login when
-  enabled on the account.
-- Access tokens are short-lived; refresh tokens rotate via `/auth/refresh`.
-- Production (`APP_ENV=production`) refuses to boot on a default `JWT_SECRET`
-  or an insecure `DATABASE_URL`.
-- **Encryption at rest is yours to provide.** The app does not encrypt the
-  database. Enable host disk encryption (LUKS, FileVault, Synology volume
-  encryption) or PostgreSQL TDE so a stolen disk is not readable location
-  data.
-- **90-day location retention.** TimescaleDB drops history older than 90
-  days; `member_positions` keeps the last-known point.
-- **Audit log** of auth, role changes, location ingest, and place / geofence
-  management (`GET /audit`, family admins).
-- **No third-party location pipeline.** Self-hosted tiles and ntfy keep
-  viewports and notifications off vendor servers. APNs is the iOS exception
-  (platform vendor; no coordinates in the payload).
-- **SMS is optional.** Twilio sees destination numbers and a short-lived
-  share URL on *your* server — not live coordinates, unless
-  `PUBLIC_BASE_URL` is missing or not public HTTPS, in which case the
-  message falls back to lat/lon. Leave Twilio unset to keep alerts on push
-  and WebSocket only.
-- **Background credentials** live in `shared_preferences` so the background
-  isolate can refresh tokens. Biometric unlock covers the interactive UI; it
-  does not encrypt those credentials or stop opted-in background reporting.
-  `android:allowBackup="false"` keeps them off cloud backup.
-- **No end-to-end encryption of location.** The server must read coordinates
-  to evaluate geofences, build history, and fan out the live map. That is a
-  deliberate tradeoff, not an oversight.
-
-## API reference
-
-<details>
-<summary>Family API</summary>
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/healthz` | Health check |
-| GET | `/config` | Public ntfy, tile URLs, and whether APNs / SMS are configured |
-| POST | `/auth/register` | Create account |
-| POST | `/auth/login` | Password + optional TOTP → token pair |
-| POST | `/auth/refresh` | Rotate refresh token |
-| GET | `/me` | Signed-in profile |
-| PATCH | `/me` | Update display name and/or phone |
-| PATCH | `/me/password` | Change password (requires current password) |
-| GET | `/me/contacts` | List emergency contacts |
-| POST | `/me/contacts` | Add an emergency contact |
-| DELETE | `/me/contacts/{id}` | Remove an emergency contact |
-| GET | `/api/profile` | Own profile and avatar metadata |
-| GET | `/api/profile/avatar` | Private profile image |
-| PUT | `/api/profile/avatar` | Upload PNG/JPEG (raw body, max 5 MiB) |
-| DELETE | `/api/profile/avatar` | Remove profile image |
-| GET | `/family/members/{id}/avatar` | Same-family member's private image |
-| GET | `/family/members/{id}/history?from&to` | One day of trail + visits |
-| POST | `/families` | Create a family (caller becomes admin) |
-| GET | `/family` | Get your family |
-| PATCH | `/family` | Rename (admin) |
-| POST | `/family/leave` | Leave (last admin cannot) |
-| GET | `/family/members` | List members |
-| PATCH | `/family/members/{id}/role` | Change a member's role |
-| POST | `/family/invites` | Create an invite code (admin) |
-| POST | `/family/join` | Join by invite code |
-| GET / POST | `/family/places` | List / create places |
-| PATCH / DELETE | `/family/places/{id}` | Update / delete a place |
-| GET / POST | `/family/geofences` | List / create geofences |
-| PATCH / DELETE | `/family/geofences/{id}` | Update / delete a geofence |
-| GET | `/audit` | Recent audit entries (admin) |
-| POST | `/devices` | Register a device |
-| GET | `/devices` | List your devices |
-| PATCH | `/devices/{id}` | Attach or clear push / UnifiedPush endpoint |
-| POST | `/locations` | Ingest a location point |
-| POST | `/alerts/check-in` | Check in (WS + push + optional SMS) |
-| POST | `/alerts/help` | Help alert (family only) |
-| POST | `/alerts/sos` | SOS to family plus emergency contacts |
-| POST | `/alerts/{id}/resolve` | I'm-safe follow-up (sender only) |
-| GET | `/alerts/share/{token}` | Public 24h share page (no auth) |
-| WS | `/ws/stream` | Live position stream (family-scoped) |
-
-</details>
-
-<details>
-<summary>Platform-admin API</summary>
-
-All routes require a platform admin. The SPA at `/admin` calls these under
-`/api/admin/*`.
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET / POST | `/api/admin/families` | List / create families |
-| PATCH / DELETE | `/api/admin/families/{id}` | Rename / delete a family |
-| GET | `/api/admin/families/{id}/members` | List one family's members |
-| GET | `/api/admin/members` | List every member |
-| GET | `/api/admin/members/{id}/avatar` | Member's private image |
-| GET | `/api/admin/members/{id}/history?from&to` | One day of history |
-| PATCH | `/api/admin/members/{id}/family` | Move a member to another family |
-| GET / POST | `/api/admin/users` | List / create accounts |
-| PATCH | `/api/admin/users/{id}/family` | Assign or unassign a family |
-| PATCH | `/api/admin/users/{id}/role` | Change family role |
-| PATCH | `/api/admin/users/{id}/password` | Reset password |
-| GET | `/api/admin/places` | Every saved place |
-| GET / POST | `/api/admin/invites` | List / create invite codes |
-| GET | `/api/admin/apk` | Download the latest Android APK (GitHub Release, cached in `APK_DIR`) |
-| POST | `/api/admin/apk/build` | Optional on-server build (needs Flutter) |
-| GET | `/api/admin/apk/status` | Poll that build |
-| GET / PUT / DELETE | `/api/admin/settings/sms` | Twilio SMS settings (token never returned) |
-| GET | `/api/admin/update/status` | Deployed vs. latest commit; updater availability |
-| POST | `/api/admin/update/apply` | Pull + rebuild + rolling restart (needs the updater sidecar) |
-| GET | `/api/admin/update/log` | Tail of the updater's log |
-| WS | `/api/admin/ws` | Live positions across all families |
-
-</details>
-
-## Development
-
-Build instructions — repository layout, running the API without Docker,
-rebuilding the admin panel, and APK signing — live in
-[docs/building.md](docs/building.md).
-
-The shared-location group is called a **family** everywhere. Earlier builds
-used “group” and “circle” for the same idea; those are gone.
-
-## Roadmap
-
-Shipped: auth, families, devices, live map, places, geofences, ntfy / APNs,
-SOS / Help / Check in, emergency contacts, history, avatars, biometric
-unlock, 90-day retention, audit log, invite-gated registration, and the
-web admin panel.
-
-Not in this release (ideas, not promises):
-
-- Adaptive, battery-aware tracking driven by activity recognition
-- Driving reports / trip summaries
-- Passkeys (WebAuthn)
-- End-to-end encryption of location (conflicts with server-side geofences)
-- Crash detection
-
-iOS background tracking is limited by Apple; Android OEM battery managers
-can still kill the service despite a correct foreground service. Those are
-platform constraints, not bugs we can fully paper over.
+## Documentation
+
+This README is the hub; every topic has a page in [`docs/`](docs/):
+
+**Get running**
+
+- [Self-hosting](docs/self-hosting.md) — production checklist, prebuilt GHCR
+  images, Android push, map tiles, backups
+- [Synology NAS](docs/synology.md) — Container Manager deployment
+- [Remote access](docs/remote-access.md) — Tailscale, NetBird, Cloudflare Tunnel
+- [Reverse proxy](docs/reverse-proxy.md) — Caddy (bundled), Traefik, nginx
+- [Custom domains](docs/custom-domain.md) — DNS records and certificates
+
+**Apps and families**
+
+- [Family setup](docs/family-setup.md) — the member-facing checklist
+- [Mobile apps](docs/mobile-apps.md) — server URL, map tiles, background
+  location, push
+- [Building](docs/building.md) — repository layout, API without Docker, APK
+  signing
+- [Google Play release](docs/google-play-release.md)
+
+**Reference**
+
+- [Features](docs/features.md) — the full feature list
+- [Web admin panel](docs/admin-panel.md) — platform admin, invite codes, APK
+  builds, updating the server
+- [Configuration](docs/configuration.md) — every environment variable and
+  dart-define
+- [API reference](docs/api.md) — REST and WebSocket endpoints
+- [Security](docs/security.md) — what OpenHaven protects, and what it does not
+- [Comparison](docs/compare.md) — OpenHaven vs Life360-class apps, OwnTracks,
+  Traccar, Dawarich
+- [Roadmap](docs/roadmap.md) — shipped and planned
+
+**Reference material**
+
+- [Bar inventory](docs/bar-inventory.md) — design reference for the admin panel
+- [CA trust incident](docs/ca-trust-incident.md) — postmortem
+
+Project documents: [CONTRIBUTING.md](CONTRIBUTING.md) ·
+[SECURITY.md](SECURITY.md) · [PRIVACY.md](PRIVACY.md) ·
+[CHANGELOG.md](CHANGELOG.md) · [LICENSE](LICENSE)
 
 ## Contributing
 

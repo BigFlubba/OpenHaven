@@ -77,5 +77,16 @@ flutter pub get
 flutter run --dart-define=OPENHAVEN_API_URL=http://localhost
 ```
 
+| Target | `OPENHAVEN_API_URL` |
+|---|---|
+| iOS simulator | `http://localhost` |
+| Android emulator | `http://10.0.2.2` (host loopback from inside the emulator) |
+| Physical device | `http://<your-LAN-IP>` (e.g. `http://192.168.1.20`) |
+
 One generic APK works for every deployment because the app shows a runtime
 server-URL screen when `OPENHAVEN_API_URL` is unset at build time.
+
+## Terminology
+
+The shared-location group is called a **family** everywhere. Earlier builds
+used “group” and “circle” for the same idea; those are gone.
