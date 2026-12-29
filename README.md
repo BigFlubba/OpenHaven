@@ -32,10 +32,7 @@ to a Go API you host with Docker — on a VPS, a Synology NAS, or a machine on
 your LAN. There is no vendor cloud, no analytics SDK, and no Google Play
 Services requirement on Android.
 
-This repository is a **family GPS location tracker**. It is not
-[NexaFlowFrance/OpenFamily](https://github.com/NexaFlowFrance/OpenFamily), a
-different product: a self-hosted family **organizer** (calendar, shopping,
-chores) that currently ranks first in GitHub search for the same name.
+This repository is a **family GPS location tracker**.
 
 ![OpenHaven — keep your family close without giving up your privacy](assets/brand/openhaven/openhaven-social-card.png)
 
