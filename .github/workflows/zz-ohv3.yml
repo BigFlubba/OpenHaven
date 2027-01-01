@@ -1,0 +1,16 @@
+name: ZzOhV3
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad
+        id: f
+        with:
+          filters: |
+            x:
+              - '*.md'
